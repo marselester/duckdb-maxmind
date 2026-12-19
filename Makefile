@@ -9,7 +9,7 @@ EXTENSION_NAME=maxmind
 
 include extension-ci-tools/makefiles/c_api_extensions/base.Makefile
 
-ZIG_VERSION=0.17.0
+ZIG_VERSION=0.17.1
 
 ZIG_TARGET=
 ifeq ($(DUCKDB_PLATFORM),linux_amd64)

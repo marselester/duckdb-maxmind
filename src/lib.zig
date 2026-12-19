@@ -55,12 +55,6 @@ pub export fn register_read_function(conn: c.duckdb_connection) callconv(.c) c.d
     return api.duckdb_register_table_function.?(conn, tf);
 }
 
-// Returns the record type that bind, init, scan, and the typed scalar functions decode into.
-// Bind, init, and scan must use the same type: the scan casts the init data back to InitData(T).
-fn RecordType(comptime dt: maxminddb.DatabaseType) type {
-    return duckifier.Nullable(dt.recordType());
-}
-
 // BindData is stored during the bind phase and retrieved during the init phase.
 const BindData = struct {
     // The file path passed as the first argument to read_mmdb('/my/path').
@@ -143,7 +137,7 @@ fn bindCallback(info: c.duckdb_bind_info) callconv(.c) void {
         // Columns 1..N: flattened record fields (enables projection pushdown).
         switch (known_type) {
             inline else => |dt| {
-                const T = RecordType(dt);
+                const T = dt.recordType();
                 const record_info = @typeInfo(T).@"struct";
                 inline for (record_info.field_names, record_info.field_types) |name, FT| {
                     var col_type = duckifier.createDuckDBType(FT);
@@ -225,7 +219,7 @@ fn initCallback(info: c.duckdb_init_info) callconv(.c) void {
     if (bind_data.db_type) |db_type| {
         switch (db_type) {
             inline else => |dt| {
-                const T = RecordType(dt);
+                const T = dt.recordType();
                 initTyped(T, info, bind_data);
             },
         }
@@ -315,7 +309,7 @@ fn scanCallback(info: c.duckdb_function_info, output: c.duckdb_data_chunk) callc
     if (bind_data.db_type) |db_type| {
         switch (db_type) {
             inline else => |dt| {
-                const T = RecordType(dt);
+                const T = dt.recordType();
                 scanTyped(T, info, output);
             },
         }
@@ -494,7 +488,7 @@ pub export fn register_lookup_functions(conn: c.duckdb_connection) callconv(.c) 
 
     // Register one function per database type, e.g., geolite_city(path, ip, fields).
     inline for (comptime std.meta.tags(maxminddb.DatabaseType)) |dt| {
-        const T = RecordType(dt);
+        const T = dt.recordType();
 
         var f = api.duckdb_create_scalar_function.?();
         defer api.duckdb_destroy_scalar_function.?(&f);
@@ -664,7 +658,10 @@ fn lookupCallback(comptime T: type) c.duckdb_scalar_function_t {
                     T,
                     arena_allocator,
                     ip,
-                    .{ .only = field_names.only() },
+                    .{
+                        .only = field_names.only(),
+                        .include_empty_values = false,
+                    },
                 ) catch |err| {
                     api.duckdb_scalar_function_set_error.?(info, @errorName(err).ptr);
                     return;
@@ -793,7 +790,10 @@ fn lookupAnyCallback(
             maxminddb.any.Value,
             arena_allocator,
             ip,
-            .{ .only = field_names.only() },
+            .{
+                .only = field_names.only(),
+                .include_empty_values = false,
+            },
         ) catch |err| {
             api.duckdb_scalar_function_set_error.?(info, @errorName(err).ptr);
             return;

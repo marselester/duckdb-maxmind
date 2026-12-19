@@ -77,6 +77,11 @@ SELECT count(*) FROM read_mmdb('./test-data/test-data/GeoIP2-Anonymous-IP-Test.m
 ----
 2
 
+query TII
+SELECT network, is_anonymous, is_tor_exit_node FROM read_mmdb('./test-data/test-data/GeoIP2-Anonymous-IP-Test.mmdb', include_empty=true) WHERE network = '1.0.0.0/15';
+----
+1.0.0.0/15	false	false
+
 # read_mmdb: unknown database type returns JSON.
 
 query I
@@ -166,7 +171,7 @@ SELECT geolite_city('./test-data/test-data/GeoIP2-City-Test.mmdb', '89.160.20.12
 query I
 SELECT geolite_city('./test-data/test-data/GeoIP2-City-Test.mmdb', '2001:218::', '').network;
 ----
-2001:0218:0000:0000:0000:0000:0000:0000/32
+2001:218::/32
 
 query I
 SELECT geolite_city('./test-data/test-data/GeoIP2-City-Test.mmdb', '89.160.20.128', 'city').network;

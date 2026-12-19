@@ -84,7 +84,8 @@ such as city, country, location.
 For unknown database types, records are returned in a `record` JSON column.
 Use the optional `network` parameter to limit the scan,
 for example, `read_mmdb(path, network='1.0.0.0/8')`.
-Empty records are excluded by default, use `include_empty=true` to include them.
+Empty records (empty maps) are excluded by default.
+Use `include_empty=true` to include them.
 
 Scalar function `mmdb_record(path, ip, fields)` works with any MMDB file
 and returns the record as JSON.
@@ -111,6 +112,26 @@ with a `network` field containing the matched IP network in CIDR notation:
 - `geoip_user_count(path, ip, fields)`
 - `geoip_regions(path, ip, fields)`
 - `geoip_residential_proxy(path, ip, fields)`
+
+A scalar function returns `NULL` when the IP address is not in the database or its record is empty.
+A typed function returns a struct where a field that the record doesn't have is `NULL`,
+except a boolean, which is `false`.
+A field that `fields` does not request is also `NULL`.
+`mmdb_record()` leaves such fields out of the JSON.
+
+The `NULL` result matters for Anonymous-IP.
+It lists only addresses with a `true` boolean, so for an address that is not anonymous
+the whole result is `NULL`, and so is `r.is_anonymous`.
+The `count_if` counts only `true`, so `count_if(r.is_anonymous) / count(*)`
+gives the share of anonymous requests:
+
+```sql
+SELECT count_if(r.is_anonymous) / count(*) AS anonymous_share
+FROM (
+    SELECT geoip_anonymous_ip('GeoIP2-Anonymous-IP.mmdb', ip, '') AS r
+    FROM your_logs
+);
+```
 
 ## Development
 
@@ -158,8 +179,8 @@ Here are reference results on Apple M2 Pro (DuckDB calls functions from differen
 
 | Type   | All fields | `"city"`   |
 |---     |---         |---         |
-| Struct | ~1,586,000 | ~2,381,000 |
-| JSON   | ~1,901,000 | ~2,732,000 |
+| Struct | ~1,617,000 | ~2,902,000 |
+| JSON   | ~1,992,000 | ~3,303,000 |
 
 <details>
 
@@ -178,27 +199,27 @@ $ for i in $(seq 1 10); do
       2>&1 | grep 'Lookups Per Second'
   done
 
-Lookups Per Second: 1365479
-Lookups Per Second: 1589148
-Lookups Per Second: 1593742
-Lookups Per Second: 1566688
-Lookups Per Second: 1576086
-Lookups Per Second: 1581419
-Lookups Per Second: 1548927
-Lookups Per Second: 1627899
-Lookups Per Second: 1575486
-Lookups Per Second: 1610941
+Lookups Per Second: 1489115
+Lookups Per Second: 1641087
+Lookups Per Second: 1666563
+Lookups Per Second: 1652994
+Lookups Per Second: 1677073
+Lookups Per Second: 1723473
+Lookups Per Second: 1695461
+Lookups Per Second: 1620259
+Lookups Per Second: 1458743
+Lookups Per Second: 1547088
 ---
-Lookups Per Second: 2386137
-Lookups Per Second: 2334267
-Lookups Per Second: 2380647
-Lookups Per Second: 2338713
-Lookups Per Second: 2368554
-Lookups Per Second: 2399424
-Lookups Per Second: 2448571
-Lookups Per Second: 2367247
-Lookups Per Second: 2411380
-Lookups Per Second: 2393152
+Lookups Per Second: 2914767
+Lookups Per Second: 2928514
+Lookups Per Second: 2963580
+Lookups Per Second: 2833123
+Lookups Per Second: 2885129
+Lookups Per Second: 2841006
+Lookups Per Second: 2867163
+Lookups Per Second: 2898696
+Lookups Per Second: 2913140
+Lookups Per Second: 2978848
 ```
 
 </details>
@@ -220,27 +241,27 @@ $ for i in $(seq 1 10); do
       2>&1 | grep 'Lookups Per Second'
   done
 
-Lookups Per Second: 1920708
-Lookups Per Second: 1866431
-Lookups Per Second: 1911372
-Lookups Per Second: 1949723
-Lookups Per Second: 1898885
-Lookups Per Second: 1867753
-Lookups Per Second: 1908925
-Lookups Per Second: 1883799
-Lookups Per Second: 1919288
-Lookups Per Second: 1904698
+Lookups Per Second: 1967881
+Lookups Per Second: 1977503
+Lookups Per Second: 1936600
+Lookups Per Second: 2015940
+Lookups Per Second: 2049296
+Lookups Per Second: 1991148
+Lookups Per Second: 1953630
+Lookups Per Second: 2022341
+Lookups Per Second: 2017733
+Lookups Per Second: 1987529
 ---
-Lookups Per Second: 2801892
-Lookups Per Second: 2729099
-Lookups Per Second: 2693449
-Lookups Per Second: 2795137
-Lookups Per Second: 2667880
-Lookups Per Second: 2643309
-Lookups Per Second: 2753942
-Lookups Per Second: 2683198
-Lookups Per Second: 2762833
-Lookups Per Second: 2760678
+Lookups Per Second: 3313994
+Lookups Per Second: 3271451
+Lookups Per Second: 3361243
+Lookups Per Second: 3274317
+Lookups Per Second: 3202035
+Lookups Per Second: 3363121
+Lookups Per Second: 3196494
+Lookups Per Second: 3356696
+Lookups Per Second: 3345708
+Lookups Per Second: 3346442
 ```
 
 </details>
@@ -251,10 +272,10 @@ Full GeoLite2-City scan (5.5M records).
 
 | Query                           | Time    | Decoded fields |
 |---                              |---      |---             |
-| `SELECT *`                      | ~13.53s | all            |
-| `SELECT network, city.names.en` | ~3.39s  | city           |
-| `SELECT network`                | ~0.56s  | none           |
-| `SELECT count(*)`               | ~0.50s  | none           |
+| `SELECT *`                      | ~14.26s | all            |
+| `SELECT network, city.names.en` | ~2.22s  | city           |
+| `SELECT network`                | ~0.35s  | none           |
+| `SELECT count(*)`               | ~0.29s  | none           |
 
 ```sh
 $ zig build duckdb -Doptimize=ReleaseFast
@@ -267,7 +288,7 @@ $ zig build duckdb -Doptimize=ReleaseFast
 ```sql
 .timer on
 SELECT * FROM read_mmdb('GeoLite2-City.mmdb');
-Run Time (s): real 13.533 user 12.537950 sys 0.873628
+Run Time (s): real 14.257 user 13.427165 sys 0.795270
 ```
 
 </details>
@@ -279,7 +300,7 @@ Run Time (s): real 13.533 user 12.537950 sys 0.873628
 ```sql
 .timer on
 SELECT network, city.names.en FROM read_mmdb('GeoLite2-City.mmdb');
-Run Time (s): real 3.394 user 3.311568 sys 0.064082
+Run Time (s): real 2.220 user 2.165800 sys 0.053055
 ```
 
 </details>
@@ -291,7 +312,7 @@ Run Time (s): real 3.394 user 3.311568 sys 0.064082
 ```sql
 .timer on
 SELECT network FROM read_mmdb('GeoLite2-City.mmdb');
-Run Time (s): real 0.563 user 0.542995 sys 0.018816
+Run Time (s): real 0.351 user 0.337124 sys 0.014313
 ```
 
 </details>
@@ -310,7 +331,7 @@ SELECT count(*) FROM read_mmdb('GeoLite2-City.mmdb');
 │    5502351     │
 │ (5.50 million) │
 └────────────────┘
-Run Time (s): real 0.501 user 0.495474 sys 0.005803
+Run Time (s): real 0.292 user 0.284482 sys 0.007892
 ```
 
 </details>
