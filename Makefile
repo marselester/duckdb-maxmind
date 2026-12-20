@@ -57,9 +57,9 @@ install_zig:
 ifeq ($(OS),Windows_NT)
 	@test -x $(ZIG) || ( \
 		echo "Installing Zig $(ZIG_VERSION)..." && \
-		curl -fL -o /tmp/zig.zip https://ziglang.org/download/$(ZIG_VERSION)/zig-$(ZIG_ARCH)-$(ZIG_OS)-$(ZIG_VERSION).zip && \
-		unzip -q /tmp/zig.zip -d $(PROJ_DIR) && \
-		rm /tmp/zig.zip \
+		curl -fL -o $(PROJ_DIR)zig.zip https://ziglang.org/download/$(ZIG_VERSION)/zig-$(ZIG_ARCH)-$(ZIG_OS)-$(ZIG_VERSION).zip && \
+		/c/Windows/System32/tar.exe -xf $(PROJ_DIR)zig.zip -C $(PROJ_DIR) && \
+		rm $(PROJ_DIR)zig.zip \
 	)
 else
 	@test -x $(ZIG) || ( \
