@@ -124,6 +124,35 @@ pub const max_align_t = extern struct {
     __aro_max_align_ll: c_longlong = 0,
     __aro_max_align_ld: c_longdouble = 0,
 };
+const struct_unnamed_2 = extern struct {
+    length: u32 = 0,
+    prefix: [4]u8 = @import("std").mem.zeroes([4]u8),
+    ptr: [*c]u8 = null,
+};
+const struct_unnamed_3 = extern struct {
+    length: u32 = 0,
+    inlined: [12]u8 = @import("std").mem.zeroes([12]u8),
+};
+const union_unnamed_1 = extern union {
+    pointer: struct_unnamed_2,
+    inlined: struct_unnamed_3,
+};
+pub const duckdb_string_t = extern struct {
+    value: union_unnamed_1 = @import("std").mem.zeroes(union_unnamed_1),
+    pub const duckdb_string_is_inlined = __root.duckdb_string_is_inlined;
+    pub const duckdb_string_t_length = __root.duckdb_string_t_length;
+    pub const duckdb_string_t_data = __root.duckdb_string_t_data;
+    pub const inlined = __root.duckdb_string_is_inlined;
+    pub const length = __root.duckdb_string_t_length;
+    pub const data = __root.duckdb_string_t_data;
+};
+pub const DuckDBSuccess: c_int = 0;
+pub const DuckDBError: c_int = 1;
+pub const enum_duckdb_state = c_uint;
+pub const duckdb_state = enum_duckdb_state;
+pub const struct_ArrowSchema = opaque {};
+pub const struct_ArrowArray = opaque {};
+pub const idx_t = u64;
 pub const DUCKDB_TYPE_INVALID: c_int = 0;
 pub const DUCKDB_TYPE_BOOLEAN: c_int = 1;
 pub const DUCKDB_TYPE_TINYINT: c_int = 2;
@@ -141,7 +170,6 @@ pub const DUCKDB_TYPE_DATE: c_int = 13;
 pub const DUCKDB_TYPE_TIME: c_int = 14;
 pub const DUCKDB_TYPE_INTERVAL: c_int = 15;
 pub const DUCKDB_TYPE_HUGEINT: c_int = 16;
-pub const DUCKDB_TYPE_UHUGEINT: c_int = 32;
 pub const DUCKDB_TYPE_VARCHAR: c_int = 17;
 pub const DUCKDB_TYPE_BLOB: c_int = 18;
 pub const DUCKDB_TYPE_DECIMAL: c_int = 19;
@@ -152,21 +180,23 @@ pub const DUCKDB_TYPE_ENUM: c_int = 23;
 pub const DUCKDB_TYPE_LIST: c_int = 24;
 pub const DUCKDB_TYPE_STRUCT: c_int = 25;
 pub const DUCKDB_TYPE_MAP: c_int = 26;
-pub const DUCKDB_TYPE_ARRAY: c_int = 33;
 pub const DUCKDB_TYPE_UUID: c_int = 27;
 pub const DUCKDB_TYPE_UNION: c_int = 28;
 pub const DUCKDB_TYPE_BIT: c_int = 29;
 pub const DUCKDB_TYPE_TIME_TZ: c_int = 30;
 pub const DUCKDB_TYPE_TIMESTAMP_TZ: c_int = 31;
+pub const DUCKDB_TYPE_UHUGEINT: c_int = 32;
+pub const DUCKDB_TYPE_ARRAY: c_int = 33;
 pub const DUCKDB_TYPE_ANY: c_int = 34;
-pub const DUCKDB_TYPE_VARINT: c_int = 35;
+pub const DUCKDB_TYPE_BIGNUM: c_int = 35;
 pub const DUCKDB_TYPE_SQLNULL: c_int = 36;
+pub const DUCKDB_TYPE_STRING_LITERAL: c_int = 37;
+pub const DUCKDB_TYPE_INTEGER_LITERAL: c_int = 38;
+pub const DUCKDB_TYPE_TIME_NS: c_int = 39;
+pub const DUCKDB_TYPE_GEOMETRY: c_int = 40;
+pub const DUCKDB_TYPE_VARIANT: c_int = 41;
 pub const enum_DUCKDB_TYPE = c_uint;
-pub const duckdb_type = enum_DUCKDB_TYPE;
-pub const DuckDBSuccess: c_int = 0;
-pub const DuckDBError: c_int = 1;
-pub const enum_duckdb_state = c_uint;
-pub const duckdb_state = enum_duckdb_state;
+pub const DUCKDB_TYPE = enum_DUCKDB_TYPE;
 pub const DUCKDB_PENDING_RESULT_READY: c_int = 0;
 pub const DUCKDB_PENDING_RESULT_NOT_READY: c_int = 1;
 pub const DUCKDB_PENDING_ERROR: c_int = 2;
@@ -207,6 +237,9 @@ pub const DUCKDB_STATEMENT_TYPE_LOGICAL_PLAN: c_int = 24;
 pub const DUCKDB_STATEMENT_TYPE_ATTACH: c_int = 25;
 pub const DUCKDB_STATEMENT_TYPE_DETACH: c_int = 26;
 pub const DUCKDB_STATEMENT_TYPE_MULTI: c_int = 27;
+pub const DUCKDB_STATEMENT_TYPE_COPY_DATABASE: c_int = 28;
+pub const DUCKDB_STATEMENT_TYPE_UPDATE_EXTENSIONS: c_int = 29;
+pub const DUCKDB_STATEMENT_TYPE_MERGE_INTO: c_int = 30;
 pub const enum_duckdb_statement_type = c_uint;
 pub const duckdb_statement_type = enum_duckdb_statement_type;
 pub const DUCKDB_ERROR_INVALID: c_int = 0;
@@ -258,30 +291,57 @@ pub const DUCKDB_CAST_NORMAL: c_int = 0;
 pub const DUCKDB_CAST_TRY: c_int = 1;
 pub const enum_duckdb_cast_mode = c_uint;
 pub const duckdb_cast_mode = enum_duckdb_cast_mode;
-pub const idx_t = u64;
-pub const duckdb_delete_callback_t = ?*const fn (data: ?*anyopaque) callconv(.c) void;
-pub const duckdb_task_state = ?*anyopaque;
-pub const duckdb_date = extern struct {
+pub const DUCKDB_FILE_FLAG_INVALID: c_int = 0;
+pub const DUCKDB_FILE_FLAG_READ: c_int = 1;
+pub const DUCKDB_FILE_FLAG_WRITE: c_int = 2;
+pub const DUCKDB_FILE_FLAG_CREATE: c_int = 3;
+pub const DUCKDB_FILE_FLAG_CREATE_NEW: c_int = 4;
+pub const DUCKDB_FILE_FLAG_APPEND: c_int = 5;
+pub const enum_duckdb_file_flag = c_uint;
+pub const duckdb_file_flag = enum_duckdb_file_flag;
+pub const DUCKDB_CONFIG_OPTION_SCOPE_INVALID: c_int = 0;
+pub const DUCKDB_CONFIG_OPTION_SCOPE_LOCAL: c_int = 1;
+pub const DUCKDB_CONFIG_OPTION_SCOPE_SESSION: c_int = 2;
+pub const DUCKDB_CONFIG_OPTION_SCOPE_GLOBAL: c_int = 3;
+pub const enum_duckdb_config_option_scope = c_uint;
+pub const duckdb_config_option_scope = enum_duckdb_config_option_scope;
+pub const DUCKDB_CATALOG_ENTRY_TYPE_INVALID: c_int = 0;
+pub const DUCKDB_CATALOG_ENTRY_TYPE_TABLE: c_int = 1;
+pub const DUCKDB_CATALOG_ENTRY_TYPE_SCHEMA: c_int = 2;
+pub const DUCKDB_CATALOG_ENTRY_TYPE_VIEW: c_int = 3;
+pub const DUCKDB_CATALOG_ENTRY_TYPE_INDEX: c_int = 4;
+pub const DUCKDB_CATALOG_ENTRY_TYPE_PREPARED_STATEMENT: c_int = 5;
+pub const DUCKDB_CATALOG_ENTRY_TYPE_SEQUENCE: c_int = 6;
+pub const DUCKDB_CATALOG_ENTRY_TYPE_COLLATION: c_int = 7;
+pub const DUCKDB_CATALOG_ENTRY_TYPE_TYPE: c_int = 8;
+pub const DUCKDB_CATALOG_ENTRY_TYPE_DATABASE: c_int = 9;
+pub const enum_duckdb_catalog_entry_type = c_uint;
+pub const duckdb_catalog_entry_type = enum_duckdb_catalog_entry_type;
+pub const duckdb_type = DUCKDB_TYPE;
+pub const struct_duckdb_date = extern struct {
     days: i32 = 0,
     pub const duckdb_from_date = __root.duckdb_from_date;
     pub const duckdb_is_finite_date = __root.duckdb_is_finite_date;
     pub const duckdb_create_date = __root.duckdb_create_date;
     pub const date = __root.duckdb_from_date;
 };
-pub const duckdb_date_struct = extern struct {
+pub const duckdb_date = struct_duckdb_date;
+pub const struct_duckdb_date_struct = extern struct {
     year: i32 = 0,
     month: i8 = 0,
     day: i8 = 0,
     pub const duckdb_to_date = __root.duckdb_to_date;
     pub const date = __root.duckdb_to_date;
 };
-pub const duckdb_time = extern struct {
+pub const duckdb_date_struct = struct_duckdb_date_struct;
+pub const struct_duckdb_time = extern struct {
     micros: i64 = 0,
     pub const duckdb_from_time = __root.duckdb_from_time;
     pub const duckdb_create_time = __root.duckdb_create_time;
     pub const time = __root.duckdb_from_time;
 };
-pub const duckdb_time_struct = extern struct {
+pub const duckdb_time = struct_duckdb_time;
+pub const struct_duckdb_time_struct = extern struct {
     hour: i8 = 0,
     min: i8 = 0,
     sec: i8 = 0,
@@ -289,18 +349,27 @@ pub const duckdb_time_struct = extern struct {
     pub const duckdb_to_time = __root.duckdb_to_time;
     pub const time = __root.duckdb_to_time;
 };
-pub const duckdb_time_tz = extern struct {
+pub const duckdb_time_struct = struct_duckdb_time_struct;
+pub const struct_duckdb_time_ns = extern struct {
+    nanos: i64 = 0,
+    pub const duckdb_create_time_ns = __root.duckdb_create_time_ns;
+    pub const ns = __root.duckdb_create_time_ns;
+};
+pub const duckdb_time_ns = struct_duckdb_time_ns;
+pub const struct_duckdb_time_tz = extern struct {
     bits: u64 = 0,
     pub const duckdb_from_time_tz = __root.duckdb_from_time_tz;
     pub const duckdb_create_time_tz_value = __root.duckdb_create_time_tz_value;
     pub const tz = __root.duckdb_from_time_tz;
     pub const value = __root.duckdb_create_time_tz_value;
 };
-pub const duckdb_time_tz_struct = extern struct {
+pub const duckdb_time_tz = struct_duckdb_time_tz;
+pub const struct_duckdb_time_tz_struct = extern struct {
     time: duckdb_time_struct = @import("std").mem.zeroes(duckdb_time_struct),
     offset: i32 = 0,
 };
-pub const duckdb_timestamp = extern struct {
+pub const duckdb_time_tz_struct = struct_duckdb_time_tz_struct;
+pub const struct_duckdb_timestamp = extern struct {
     micros: i64 = 0,
     pub const duckdb_from_timestamp = __root.duckdb_from_timestamp;
     pub const duckdb_is_finite_timestamp = __root.duckdb_is_finite_timestamp;
@@ -309,38 +378,44 @@ pub const duckdb_timestamp = extern struct {
     pub const timestamp = __root.duckdb_from_timestamp;
     pub const tz = __root.duckdb_create_timestamp_tz;
 };
-pub const duckdb_timestamp_s = extern struct {
-    seconds: i64 = 0,
-    pub const duckdb_is_finite_timestamp_s = __root.duckdb_is_finite_timestamp_s;
-    pub const duckdb_create_timestamp_s = __root.duckdb_create_timestamp_s;
-    pub const s = __root.duckdb_is_finite_timestamp_s;
-};
-pub const duckdb_timestamp_ms = extern struct {
-    millis: i64 = 0,
-    pub const duckdb_is_finite_timestamp_ms = __root.duckdb_is_finite_timestamp_ms;
-    pub const duckdb_create_timestamp_ms = __root.duckdb_create_timestamp_ms;
-    pub const ms = __root.duckdb_is_finite_timestamp_ms;
-};
-pub const duckdb_timestamp_ns = extern struct {
-    nanos: i64 = 0,
-    pub const duckdb_is_finite_timestamp_ns = __root.duckdb_is_finite_timestamp_ns;
-    pub const duckdb_create_timestamp_ns = __root.duckdb_create_timestamp_ns;
-    pub const ns = __root.duckdb_is_finite_timestamp_ns;
-};
-pub const duckdb_timestamp_struct = extern struct {
+pub const duckdb_timestamp = struct_duckdb_timestamp;
+pub const struct_duckdb_timestamp_struct = extern struct {
     date: duckdb_date_struct = @import("std").mem.zeroes(duckdb_date_struct),
     time: duckdb_time_struct = @import("std").mem.zeroes(duckdb_time_struct),
     pub const duckdb_to_timestamp = __root.duckdb_to_timestamp;
     pub const timestamp = __root.duckdb_to_timestamp;
 };
-pub const duckdb_interval = extern struct {
+pub const duckdb_timestamp_struct = struct_duckdb_timestamp_struct;
+pub const struct_duckdb_timestamp_s = extern struct {
+    seconds: i64 = 0,
+    pub const duckdb_is_finite_timestamp_s = __root.duckdb_is_finite_timestamp_s;
+    pub const duckdb_create_timestamp_s = __root.duckdb_create_timestamp_s;
+    pub const s = __root.duckdb_is_finite_timestamp_s;
+};
+pub const duckdb_timestamp_s = struct_duckdb_timestamp_s;
+pub const struct_duckdb_timestamp_ms = extern struct {
+    millis: i64 = 0,
+    pub const duckdb_is_finite_timestamp_ms = __root.duckdb_is_finite_timestamp_ms;
+    pub const duckdb_create_timestamp_ms = __root.duckdb_create_timestamp_ms;
+    pub const ms = __root.duckdb_is_finite_timestamp_ms;
+};
+pub const duckdb_timestamp_ms = struct_duckdb_timestamp_ms;
+pub const struct_duckdb_timestamp_ns = extern struct {
+    nanos: i64 = 0,
+    pub const duckdb_is_finite_timestamp_ns = __root.duckdb_is_finite_timestamp_ns;
+    pub const duckdb_create_timestamp_ns = __root.duckdb_create_timestamp_ns;
+    pub const ns = __root.duckdb_is_finite_timestamp_ns;
+};
+pub const duckdb_timestamp_ns = struct_duckdb_timestamp_ns;
+pub const struct_duckdb_interval = extern struct {
     months: i32 = 0,
     days: i32 = 0,
     micros: i64 = 0,
     pub const duckdb_create_interval = __root.duckdb_create_interval;
     pub const interval = __root.duckdb_create_interval;
 };
-pub const duckdb_hugeint = extern struct {
+pub const duckdb_interval = struct_duckdb_interval;
+pub const struct_duckdb_hugeint = extern struct {
     lower: u64 = 0,
     upper: i64 = 0,
     pub const duckdb_hugeint_to_double = __root.duckdb_hugeint_to_double;
@@ -348,7 +423,8 @@ pub const duckdb_hugeint = extern struct {
     pub const to_double = __root.duckdb_hugeint_to_double;
     pub const hugeint = __root.duckdb_create_hugeint;
 };
-pub const duckdb_uhugeint = extern struct {
+pub const duckdb_hugeint = struct_duckdb_hugeint;
+pub const struct_duckdb_uhugeint = extern struct {
     lower: u64 = 0,
     upper: u64 = 0,
     pub const duckdb_uhugeint_to_double = __root.duckdb_uhugeint_to_double;
@@ -358,7 +434,8 @@ pub const duckdb_uhugeint = extern struct {
     pub const uhugeint = __root.duckdb_create_uhugeint;
     pub const uuid = __root.duckdb_create_uuid;
 };
-pub const duckdb_decimal = extern struct {
+pub const duckdb_uhugeint = struct_duckdb_uhugeint;
+pub const struct_duckdb_decimal = extern struct {
     width: u8 = 0,
     scale: u8 = 0,
     value: duckdb_hugeint = @import("std").mem.zeroes(duckdb_hugeint),
@@ -367,113 +444,78 @@ pub const duckdb_decimal = extern struct {
     pub const to_double = __root.duckdb_decimal_to_double;
     pub const decimal = __root.duckdb_create_decimal;
 };
-pub const duckdb_query_progress_type = extern struct {
+pub const duckdb_decimal = struct_duckdb_decimal;
+pub const struct_duckdb_query_progress_type = extern struct {
     percentage: f64 = 0,
     rows_processed: u64 = 0,
     total_rows_to_process: u64 = 0,
 };
-const struct_unnamed_2 = extern struct {
-    length: u32 = 0,
-    prefix: [4]u8 = @import("std").mem.zeroes([4]u8),
-    ptr: [*c]u8 = null,
-};
-const struct_unnamed_3 = extern struct {
-    length: u32 = 0,
-    inlined: [12]u8 = @import("std").mem.zeroes([12]u8),
-};
-const union_unnamed_1 = extern union {
-    pointer: struct_unnamed_2,
-    inlined: struct_unnamed_3,
-};
-pub const duckdb_string_t = extern struct {
-    value: union_unnamed_1 = @import("std").mem.zeroes(union_unnamed_1),
-    pub const duckdb_string_is_inlined = __root.duckdb_string_is_inlined;
-    pub const duckdb_string_t_length = __root.duckdb_string_t_length;
-    pub const duckdb_string_t_data = __root.duckdb_string_t_data;
-    pub const inlined = __root.duckdb_string_is_inlined;
-    pub const length = __root.duckdb_string_t_length;
-    pub const data = __root.duckdb_string_t_data;
-};
-pub const duckdb_list_entry = extern struct {
+pub const duckdb_query_progress_type = struct_duckdb_query_progress_type;
+pub const struct_duckdb_list_entry = extern struct {
     offset: u64 = 0,
     length: u64 = 0,
 };
-pub const duckdb_column = extern struct {
+pub const duckdb_list_entry = struct_duckdb_list_entry;
+pub const struct_duckdb_column = extern struct {
     deprecated_data: ?*anyopaque = null,
     deprecated_nullmask: [*c]bool = null,
     deprecated_type: duckdb_type = @import("std").mem.zeroes(duckdb_type),
     deprecated_name: [*c]u8 = null,
     internal_data: ?*anyopaque = null,
 };
-pub const struct__duckdb_vector = extern struct {
-    internal_ptr: ?*anyopaque = null,
-    pub const duckdb_vector_get_column_type = __root.duckdb_vector_get_column_type;
-    pub const duckdb_vector_get_data = __root.duckdb_vector_get_data;
-    pub const duckdb_vector_get_validity = __root.duckdb_vector_get_validity;
-    pub const duckdb_vector_ensure_validity_writable = __root.duckdb_vector_ensure_validity_writable;
-    pub const duckdb_vector_assign_string_element = __root.duckdb_vector_assign_string_element;
-    pub const duckdb_vector_assign_string_element_len = __root.duckdb_vector_assign_string_element_len;
-    pub const duckdb_list_vector_get_child = __root.duckdb_list_vector_get_child;
-    pub const duckdb_list_vector_get_size = __root.duckdb_list_vector_get_size;
-    pub const duckdb_list_vector_set_size = __root.duckdb_list_vector_set_size;
-    pub const duckdb_list_vector_reserve = __root.duckdb_list_vector_reserve;
-    pub const duckdb_struct_vector_get_child = __root.duckdb_struct_vector_get_child;
-    pub const duckdb_array_vector_get_child = __root.duckdb_array_vector_get_child;
-    pub const get_column_type = __root.duckdb_vector_get_column_type;
-    pub const get_data = __root.duckdb_vector_get_data;
-    pub const get_validity = __root.duckdb_vector_get_validity;
-    pub const ensure_validity_writable = __root.duckdb_vector_ensure_validity_writable;
-    pub const assign_string_element = __root.duckdb_vector_assign_string_element;
-    pub const assign_string_element_len = __root.duckdb_vector_assign_string_element_len;
-    pub const child = __root.duckdb_list_vector_get_child;
-    pub const size = __root.duckdb_list_vector_get_size;
-    pub const reserve = __root.duckdb_list_vector_reserve;
-};
-pub const duckdb_vector = [*c]struct__duckdb_vector;
-pub const duckdb_string = extern struct {
+pub const duckdb_column = struct_duckdb_column;
+pub const struct_duckdb_string = extern struct {
     data: [*c]u8 = null,
     size: idx_t = 0,
 };
-pub const duckdb_blob = extern struct {
+pub const duckdb_string = struct_duckdb_string;
+pub const struct_duckdb_blob = extern struct {
     data: ?*anyopaque = null,
     size: idx_t = 0,
 };
-pub const duckdb_bit = extern struct {
+pub const duckdb_blob = struct_duckdb_blob;
+pub const struct_duckdb_bit = extern struct {
     data: [*c]u8 = null,
     size: idx_t = 0,
     pub const duckdb_create_bit = __root.duckdb_create_bit;
     pub const bit = __root.duckdb_create_bit;
 };
-pub const duckdb_varint = extern struct {
+pub const duckdb_bit = struct_duckdb_bit;
+pub const struct_duckdb_bignum = extern struct {
     data: [*c]u8 = null,
     size: idx_t = 0,
     is_negative: bool = false,
-    pub const duckdb_create_varint = __root.duckdb_create_varint;
-    pub const varint = __root.duckdb_create_varint;
+    pub const duckdb_create_bignum = __root.duckdb_create_bignum;
+    pub const bignum = __root.duckdb_create_bignum;
 };
-pub const duckdb_result = extern struct {
+pub const duckdb_bignum = struct_duckdb_bignum;
+pub const struct_duckdb_result = extern struct {
     deprecated_column_count: idx_t = 0,
     deprecated_row_count: idx_t = 0,
     deprecated_rows_changed: idx_t = 0,
     deprecated_columns: [*c]duckdb_column = null,
     deprecated_error_message: [*c]u8 = null,
     internal_data: ?*anyopaque = null,
+    pub const duckdb_result_arrow_array = __root.duckdb_result_arrow_array;
     pub const duckdb_destroy_result = __root.duckdb_destroy_result;
     pub const duckdb_column_name = __root.duckdb_column_name;
     pub const duckdb_column_type = __root.duckdb_column_type;
     pub const duckdb_result_statement_type = __root.duckdb_result_statement_type;
     pub const duckdb_column_logical_type = __root.duckdb_column_logical_type;
+    pub const duckdb_result_get_arrow_options = __root.duckdb_result_get_arrow_options;
     pub const duckdb_column_count = __root.duckdb_column_count;
-    pub const duckdb_row_count = __root.duckdb_row_count;
     pub const duckdb_rows_changed = __root.duckdb_rows_changed;
-    pub const duckdb_column_data = __root.duckdb_column_data;
-    pub const duckdb_nullmask_data = __root.duckdb_nullmask_data;
     pub const duckdb_result_error = __root.duckdb_result_error;
     pub const duckdb_result_error_type = __root.duckdb_result_error_type;
+    pub const duckdb_result_return_type = __root.duckdb_result_return_type;
+    pub const duckdb_fetch_chunk = __root.duckdb_fetch_chunk;
+    pub const duckdb_row_count = __root.duckdb_row_count;
+    pub const duckdb_column_data = __root.duckdb_column_data;
+    pub const duckdb_nullmask_data = __root.duckdb_nullmask_data;
     pub const duckdb_result_get_chunk = __root.duckdb_result_get_chunk;
     pub const duckdb_result_is_streaming = __root.duckdb_result_is_streaming;
     pub const duckdb_result_chunk_count = __root.duckdb_result_chunk_count;
-    pub const duckdb_result_return_type = __root.duckdb_result_return_type;
+    pub const duckdb_stream_fetch_chunk = __root.duckdb_stream_fetch_chunk;
     pub const duckdb_value_boolean = __root.duckdb_value_boolean;
     pub const duckdb_value_int8 = __root.duckdb_value_int8;
     pub const duckdb_value_int16 = __root.duckdb_value_int16;
@@ -498,22 +540,22 @@ pub const duckdb_result = extern struct {
     pub const duckdb_value_string_internal = __root.duckdb_value_string_internal;
     pub const duckdb_value_blob = __root.duckdb_value_blob;
     pub const duckdb_value_is_null = __root.duckdb_value_is_null;
-    pub const duckdb_result_arrow_array = __root.duckdb_result_arrow_array;
-    pub const duckdb_stream_fetch_chunk = __root.duckdb_stream_fetch_chunk;
-    pub const duckdb_fetch_chunk = __root.duckdb_fetch_chunk;
+    pub const arrow_array = __root.duckdb_result_arrow_array;
     pub const result = __root.duckdb_destroy_result;
     pub const name = __root.duckdb_column_name;
     pub const @"type" = __root.duckdb_column_type;
     pub const statement_type = __root.duckdb_result_statement_type;
+    pub const get_arrow_options = __root.duckdb_result_get_arrow_options;
     pub const count = __root.duckdb_column_count;
     pub const changed = __root.duckdb_rows_changed;
-    pub const data = __root.duckdb_column_data;
     pub const @"error" = __root.duckdb_result_error;
     pub const error_type = __root.duckdb_result_error_type;
+    pub const return_type = __root.duckdb_result_return_type;
+    pub const chunk = __root.duckdb_fetch_chunk;
+    pub const data = __root.duckdb_column_data;
     pub const get_chunk = __root.duckdb_result_get_chunk;
     pub const is_streaming = __root.duckdb_result_is_streaming;
     pub const chunk_count = __root.duckdb_result_chunk_count;
-    pub const return_type = __root.duckdb_result_return_type;
     pub const boolean = __root.duckdb_value_boolean;
     pub const int8 = __root.duckdb_value_int8;
     pub const int16 = __root.duckdb_value_int16;
@@ -537,9 +579,8 @@ pub const duckdb_result = extern struct {
     pub const internal = __root.duckdb_value_varchar_internal;
     pub const blob = __root.duckdb_value_blob;
     pub const @"null" = __root.duckdb_value_is_null;
-    pub const arrow_array = __root.duckdb_result_arrow_array;
-    pub const chunk = __root.duckdb_stream_fetch_chunk;
 };
+pub const duckdb_result = struct_duckdb_result;
 pub const struct__duckdb_instance_cache = extern struct {
     internal_ptr: ?*anyopaque = null,
     pub const duckdb_get_or_create_from_cache = __root.duckdb_get_or_create_from_cache;
@@ -549,10 +590,12 @@ pub const duckdb_instance_cache = [*c]struct__duckdb_instance_cache;
 pub const struct__duckdb_database = extern struct {
     internal_ptr: ?*anyopaque = null,
     pub const duckdb_connect = __root.duckdb_connect;
+    pub const duckdb_register_log_storage = __root.duckdb_register_log_storage;
     pub const duckdb_add_replacement_scan = __root.duckdb_add_replacement_scan;
     pub const duckdb_execute_tasks = __root.duckdb_execute_tasks;
     pub const duckdb_create_task_state = __root.duckdb_create_task_state;
     pub const connect = __root.duckdb_connect;
+    pub const storage = __root.duckdb_register_log_storage;
     pub const scan = __root.duckdb_add_replacement_scan;
     pub const tasks = __root.duckdb_execute_tasks;
     pub const state = __root.duckdb_create_task_state;
@@ -560,47 +603,76 @@ pub const struct__duckdb_database = extern struct {
 pub const duckdb_database = [*c]struct__duckdb_database;
 pub const struct__duckdb_connection = extern struct {
     internal_ptr: ?*anyopaque = null,
-    pub const duckdb_interrupt = __root.duckdb_interrupt;
-    pub const duckdb_query_progress = __root.duckdb_query_progress;
-    pub const duckdb_query = __root.duckdb_query;
-    pub const duckdb_prepare = __root.duckdb_prepare;
-    pub const duckdb_extract_statements = __root.duckdb_extract_statements;
-    pub const duckdb_prepare_extracted_statement = __root.duckdb_prepare_extracted_statement;
-    pub const duckdb_register_logical_type = __root.duckdb_register_logical_type;
-    pub const duckdb_register_scalar_function = __root.duckdb_register_scalar_function;
-    pub const duckdb_register_scalar_function_set = __root.duckdb_register_scalar_function_set;
     pub const duckdb_register_aggregate_function = __root.duckdb_register_aggregate_function;
     pub const duckdb_register_aggregate_function_set = __root.duckdb_register_aggregate_function_set;
-    pub const duckdb_register_table_function = __root.duckdb_register_table_function;
-    pub const duckdb_get_profiling_info = __root.duckdb_get_profiling_info;
     pub const duckdb_appender_create = __root.duckdb_appender_create;
     pub const duckdb_appender_create_ext = __root.duckdb_appender_create_ext;
-    pub const duckdb_table_description_create = __root.duckdb_table_description_create;
-    pub const duckdb_table_description_create_ext = __root.duckdb_table_description_create_ext;
+    pub const duckdb_appender_create_query = __root.duckdb_appender_create_query;
+    pub const duckdb_schema_from_arrow = __root.duckdb_schema_from_arrow;
+    pub const duckdb_data_chunk_from_arrow = __root.duckdb_data_chunk_from_arrow;
     pub const duckdb_query_arrow = __root.duckdb_query_arrow;
     pub const duckdb_arrow_scan = __root.duckdb_arrow_scan;
     pub const duckdb_arrow_array_scan = __root.duckdb_arrow_array_scan;
-    pub const duckdb_execution_is_finished = __root.duckdb_execution_is_finished;
     pub const duckdb_register_cast_function = __root.duckdb_register_cast_function;
+    pub const duckdb_register_config_option = __root.duckdb_register_config_option;
+    pub const duckdb_get_profiling_info = __root.duckdb_get_profiling_info;
+    pub const duckdb_interrupt = __root.duckdb_interrupt;
+    pub const duckdb_query_progress = __root.duckdb_query_progress;
+    pub const duckdb_connection_get_client_context = __root.duckdb_connection_get_client_context;
+    pub const duckdb_connection_get_arrow_options = __root.duckdb_connection_get_arrow_options;
+    pub const duckdb_get_table_names = __root.duckdb_get_table_names;
+    pub const duckdb_register_copy_function = __root.duckdb_register_copy_function;
+    pub const duckdb_register_logical_type = __root.duckdb_register_logical_type;
+    pub const duckdb_prepare = __root.duckdb_prepare;
+    pub const duckdb_extract_statements = __root.duckdb_extract_statements;
+    pub const duckdb_prepare_extracted_statement = __root.duckdb_prepare_extracted_statement;
+    pub const duckdb_query = __root.duckdb_query;
+    pub const duckdb_register_scalar_function = __root.duckdb_register_scalar_function;
+    pub const duckdb_register_scalar_function_set = __root.duckdb_register_scalar_function_set;
+    pub const duckdb_table_description_create = __root.duckdb_table_description_create;
+    pub const duckdb_table_description_create_ext = __root.duckdb_table_description_create_ext;
+    pub const duckdb_register_table_function = __root.duckdb_register_table_function;
+    pub const duckdb_execution_is_finished = __root.duckdb_execution_is_finished;
+    pub const function = __root.duckdb_register_aggregate_function;
+    pub const set = __root.duckdb_register_aggregate_function_set;
+    pub const create = __root.duckdb_appender_create;
+    pub const ext = __root.duckdb_appender_create_ext;
+    pub const query = __root.duckdb_appender_create_query;
+    pub const arrow = __root.duckdb_schema_from_arrow;
+    pub const scan = __root.duckdb_arrow_scan;
+    pub const option = __root.duckdb_register_config_option;
+    pub const info = __root.duckdb_get_profiling_info;
     pub const interrupt = __root.duckdb_interrupt;
     pub const progress = __root.duckdb_query_progress;
-    pub const query = __root.duckdb_query;
+    pub const get_client_context = __root.duckdb_connection_get_client_context;
+    pub const get_arrow_options = __root.duckdb_connection_get_arrow_options;
+    pub const names = __root.duckdb_get_table_names;
+    pub const @"type" = __root.duckdb_register_logical_type;
     pub const prepare = __root.duckdb_prepare;
     pub const statements = __root.duckdb_extract_statements;
     pub const statement = __root.duckdb_prepare_extracted_statement;
-    pub const @"type" = __root.duckdb_register_logical_type;
-    pub const function = __root.duckdb_register_scalar_function;
-    pub const set = __root.duckdb_register_scalar_function_set;
-    pub const info = __root.duckdb_get_profiling_info;
-    pub const create = __root.duckdb_appender_create;
-    pub const ext = __root.duckdb_appender_create_ext;
-    pub const arrow = __root.duckdb_query_arrow;
-    pub const scan = __root.duckdb_arrow_scan;
     pub const finished = __root.duckdb_execution_is_finished;
 };
 pub const duckdb_connection = [*c]struct__duckdb_connection;
+pub const struct__duckdb_client_context = extern struct {
+    internal_ptr: ?*anyopaque = null,
+    pub const duckdb_client_context_get_catalog = __root.duckdb_client_context_get_catalog;
+    pub const duckdb_client_context_get_config_option = __root.duckdb_client_context_get_config_option;
+    pub const duckdb_client_context_get_connection_id = __root.duckdb_client_context_get_connection_id;
+    pub const duckdb_expression_fold = __root.duckdb_expression_fold;
+    pub const duckdb_client_context_get_file_system = __root.duckdb_client_context_get_file_system;
+    pub const get_catalog = __root.duckdb_client_context_get_catalog;
+    pub const get_config_option = __root.duckdb_client_context_get_config_option;
+    pub const get_connection_id = __root.duckdb_client_context_get_connection_id;
+    pub const fold = __root.duckdb_expression_fold;
+    pub const get_file_system = __root.duckdb_client_context_get_file_system;
+};
+pub const duckdb_client_context = [*c]struct__duckdb_client_context;
 pub const struct__duckdb_prepared_statement = extern struct {
     internal_ptr: ?*anyopaque = null,
+    pub const duckdb_prepared_arrow_schema = __root.duckdb_prepared_arrow_schema;
+    pub const duckdb_execute_prepared_arrow = __root.duckdb_execute_prepared_arrow;
+    pub const duckdb_pending_prepared = __root.duckdb_pending_prepared;
     pub const duckdb_prepare_error = __root.duckdb_prepare_error;
     pub const duckdb_nparams = __root.duckdb_nparams;
     pub const duckdb_parameter_name = __root.duckdb_parameter_name;
@@ -608,6 +680,10 @@ pub const struct__duckdb_prepared_statement = extern struct {
     pub const duckdb_param_logical_type = __root.duckdb_param_logical_type;
     pub const duckdb_clear_bindings = __root.duckdb_clear_bindings;
     pub const duckdb_prepared_statement_type = __root.duckdb_prepared_statement_type;
+    pub const duckdb_prepared_statement_column_count = __root.duckdb_prepared_statement_column_count;
+    pub const duckdb_prepared_statement_column_name = __root.duckdb_prepared_statement_column_name;
+    pub const duckdb_prepared_statement_column_logical_type = __root.duckdb_prepared_statement_column_logical_type;
+    pub const duckdb_prepared_statement_column_type = __root.duckdb_prepared_statement_column_type;
     pub const duckdb_bind_value = __root.duckdb_bind_value;
     pub const duckdb_bind_parameter_index = __root.duckdb_bind_parameter_index;
     pub const duckdb_bind_boolean = __root.duckdb_bind_boolean;
@@ -635,15 +711,19 @@ pub const struct__duckdb_prepared_statement = extern struct {
     pub const duckdb_bind_null = __root.duckdb_bind_null;
     pub const duckdb_execute_prepared = __root.duckdb_execute_prepared;
     pub const duckdb_execute_prepared_streaming = __root.duckdb_execute_prepared_streaming;
-    pub const duckdb_pending_prepared = __root.duckdb_pending_prepared;
     pub const duckdb_pending_prepared_streaming = __root.duckdb_pending_prepared_streaming;
-    pub const duckdb_prepared_arrow_schema = __root.duckdb_prepared_arrow_schema;
-    pub const duckdb_execute_prepared_arrow = __root.duckdb_execute_prepared_arrow;
+    pub const schema = __root.duckdb_prepared_arrow_schema;
+    pub const arrow = __root.duckdb_execute_prepared_arrow;
+    pub const prepared = __root.duckdb_pending_prepared;
     pub const @"error" = __root.duckdb_prepare_error;
     pub const nparams = __root.duckdb_nparams;
     pub const name = __root.duckdb_parameter_name;
     pub const @"type" = __root.duckdb_param_type;
     pub const bindings = __root.duckdb_clear_bindings;
+    pub const column_count = __root.duckdb_prepared_statement_column_count;
+    pub const column_name = __root.duckdb_prepared_statement_column_name;
+    pub const column_logical_type = __root.duckdb_prepared_statement_column_logical_type;
+    pub const column_type = __root.duckdb_prepared_statement_column_type;
     pub const value = __root.duckdb_bind_value;
     pub const index = __root.duckdb_bind_parameter_index;
     pub const boolean = __root.duckdb_bind_boolean;
@@ -669,10 +749,7 @@ pub const struct__duckdb_prepared_statement = extern struct {
     pub const length = __root.duckdb_bind_varchar_length;
     pub const blob = __root.duckdb_bind_blob;
     pub const @"null" = __root.duckdb_bind_null;
-    pub const prepared = __root.duckdb_execute_prepared;
     pub const streaming = __root.duckdb_execute_prepared_streaming;
-    pub const schema = __root.duckdb_prepared_arrow_schema;
-    pub const arrow = __root.duckdb_execute_prepared_arrow;
 };
 pub const duckdb_prepared_statement = [*c]struct__duckdb_prepared_statement;
 pub const struct__duckdb_extracted_statements = extern struct {
@@ -697,8 +774,9 @@ pub const struct__duckdb_appender = extern struct {
     internal_ptr: ?*anyopaque = null,
     pub const duckdb_appender_column_count = __root.duckdb_appender_column_count;
     pub const duckdb_appender_column_type = __root.duckdb_appender_column_type;
-    pub const duckdb_appender_error = __root.duckdb_appender_error;
+    pub const duckdb_appender_error_data = __root.duckdb_appender_error_data;
     pub const duckdb_appender_flush = __root.duckdb_appender_flush;
+    pub const duckdb_appender_clear = __root.duckdb_appender_clear;
     pub const duckdb_appender_close = __root.duckdb_appender_close;
     pub const duckdb_appender_add_column = __root.duckdb_appender_add_column;
     pub const duckdb_appender_clear_columns = __root.duckdb_appender_clear_columns;
@@ -729,10 +807,12 @@ pub const struct__duckdb_appender = extern struct {
     pub const duckdb_append_null = __root.duckdb_append_null;
     pub const duckdb_append_value = __root.duckdb_append_value;
     pub const duckdb_append_data_chunk = __root.duckdb_append_data_chunk;
+    pub const duckdb_appender_error = __root.duckdb_appender_error;
     pub const column_count = __root.duckdb_appender_column_count;
     pub const column_type = __root.duckdb_appender_column_type;
-    pub const @"error" = __root.duckdb_appender_error;
+    pub const error_data = __root.duckdb_appender_error_data;
     pub const flush = __root.duckdb_appender_flush;
+    pub const clear = __root.duckdb_appender_clear;
     pub const close = __root.duckdb_appender_close;
     pub const add_column = __root.duckdb_appender_add_column;
     pub const clear_columns = __root.duckdb_appender_clear_columns;
@@ -761,16 +841,21 @@ pub const struct__duckdb_appender = extern struct {
     pub const blob = __root.duckdb_append_blob;
     pub const @"null" = __root.duckdb_append_null;
     pub const value = __root.duckdb_append_value;
+    pub const @"error" = __root.duckdb_appender_error;
 };
 pub const duckdb_appender = [*c]struct__duckdb_appender;
 pub const struct__duckdb_table_description = extern struct {
     internal_ptr: ?*anyopaque = null,
     pub const duckdb_table_description_error = __root.duckdb_table_description_error;
     pub const duckdb_column_has_default = __root.duckdb_column_has_default;
+    pub const duckdb_table_description_get_column_count = __root.duckdb_table_description_get_column_count;
     pub const duckdb_table_description_get_column_name = __root.duckdb_table_description_get_column_name;
+    pub const duckdb_table_description_get_column_type = __root.duckdb_table_description_get_column_type;
     pub const @"error" = __root.duckdb_table_description_error;
     pub const default = __root.duckdb_column_has_default;
+    pub const get_column_count = __root.duckdb_table_description_get_column_count;
     pub const get_column_name = __root.duckdb_table_description_get_column_name;
+    pub const get_column_type = __root.duckdb_table_description_get_column_type;
 };
 pub const duckdb_table_description = [*c]struct__duckdb_table_description;
 pub const struct__duckdb_config = extern struct {
@@ -779,12 +864,22 @@ pub const struct__duckdb_config = extern struct {
     pub const config = __root.duckdb_set_config;
 };
 pub const duckdb_config = [*c]struct__duckdb_config;
+pub const struct__duckdb_config_option = extern struct {
+    internal_ptr: ?*anyopaque = null,
+    pub const duckdb_config_option_set_name = __root.duckdb_config_option_set_name;
+    pub const duckdb_config_option_set_type = __root.duckdb_config_option_set_type;
+    pub const duckdb_config_option_set_default_value = __root.duckdb_config_option_set_default_value;
+    pub const duckdb_config_option_set_default_scope = __root.duckdb_config_option_set_default_scope;
+    pub const duckdb_config_option_set_description = __root.duckdb_config_option_set_description;
+    pub const set_name = __root.duckdb_config_option_set_name;
+    pub const set_type = __root.duckdb_config_option_set_type;
+    pub const set_default_value = __root.duckdb_config_option_set_default_value;
+    pub const set_default_scope = __root.duckdb_config_option_set_default_scope;
+    pub const set_description = __root.duckdb_config_option_set_description;
+};
+pub const duckdb_config_option = [*c]struct__duckdb_config_option;
 pub const struct__duckdb_logical_type = extern struct {
     internal_ptr: ?*anyopaque = null,
-    pub const duckdb_create_struct_value = __root.duckdb_create_struct_value;
-    pub const duckdb_create_list_value = __root.duckdb_create_list_value;
-    pub const duckdb_create_array_value = __root.duckdb_create_array_value;
-    pub const duckdb_create_enum_value = __root.duckdb_create_enum_value;
     pub const duckdb_logical_type_get_alias = __root.duckdb_logical_type_get_alias;
     pub const duckdb_logical_type_set_alias = __root.duckdb_logical_type_set_alias;
     pub const duckdb_create_list_type = __root.duckdb_create_list_type;
@@ -808,7 +903,14 @@ pub const struct__duckdb_logical_type = extern struct {
     pub const duckdb_union_type_member_count = __root.duckdb_union_type_member_count;
     pub const duckdb_union_type_member_name = __root.duckdb_union_type_member_name;
     pub const duckdb_union_type_member_type = __root.duckdb_union_type_member_type;
-    pub const value = __root.duckdb_create_struct_value;
+    pub const duckdb_geometry_type_get_crs = __root.duckdb_geometry_type_get_crs;
+    pub const duckdb_create_struct_value = __root.duckdb_create_struct_value;
+    pub const duckdb_create_list_value = __root.duckdb_create_list_value;
+    pub const duckdb_create_array_value = __root.duckdb_create_array_value;
+    pub const duckdb_create_map_value = __root.duckdb_create_map_value;
+    pub const duckdb_create_union_value = __root.duckdb_create_union_value;
+    pub const duckdb_create_enum_value = __root.duckdb_create_enum_value;
+    pub const duckdb_create_vector = __root.duckdb_create_vector;
     pub const get_alias = __root.duckdb_logical_type_get_alias;
     pub const set_alias = __root.duckdb_logical_type_set_alias;
     pub const @"type" = __root.duckdb_create_list_type;
@@ -816,8 +918,11 @@ pub const struct__duckdb_logical_type = extern struct {
     pub const width = __root.duckdb_decimal_width;
     pub const scale = __root.duckdb_decimal_scale;
     pub const size = __root.duckdb_enum_dictionary_size;
+    pub const value = __root.duckdb_enum_dictionary_value;
     pub const count = __root.duckdb_struct_type_child_count;
     pub const name = __root.duckdb_struct_type_child_name;
+    pub const crs = __root.duckdb_geometry_type_get_crs;
+    pub const vector = __root.duckdb_create_vector;
 };
 pub const duckdb_logical_type = [*c]struct__duckdb_logical_type;
 pub const struct__duckdb_create_type_info = extern struct {
@@ -851,12 +956,13 @@ pub const struct__duckdb_value = extern struct {
     pub const duckdb_get_uint64 = __root.duckdb_get_uint64;
     pub const duckdb_get_hugeint = __root.duckdb_get_hugeint;
     pub const duckdb_get_uhugeint = __root.duckdb_get_uhugeint;
-    pub const duckdb_get_varint = __root.duckdb_get_varint;
+    pub const duckdb_get_bignum = __root.duckdb_get_bignum;
     pub const duckdb_get_decimal = __root.duckdb_get_decimal;
     pub const duckdb_get_float = __root.duckdb_get_float;
     pub const duckdb_get_double = __root.duckdb_get_double;
     pub const duckdb_get_date = __root.duckdb_get_date;
     pub const duckdb_get_time = __root.duckdb_get_time;
+    pub const duckdb_get_time_ns = __root.duckdb_get_time_ns;
     pub const duckdb_get_time_tz = __root.duckdb_get_time_tz;
     pub const duckdb_get_timestamp = __root.duckdb_get_timestamp;
     pub const duckdb_get_timestamp_tz = __root.duckdb_get_timestamp_tz;
@@ -877,6 +983,7 @@ pub const struct__duckdb_value = extern struct {
     pub const duckdb_get_list_child = __root.duckdb_get_list_child;
     pub const duckdb_get_enum_value = __root.duckdb_get_enum_value;
     pub const duckdb_get_struct_child = __root.duckdb_get_struct_child;
+    pub const duckdb_value_to_string = __root.duckdb_value_to_string;
     pub const int8 = __root.duckdb_get_int8;
     pub const uint8 = __root.duckdb_get_uint8;
     pub const int16 = __root.duckdb_get_int16;
@@ -887,17 +994,17 @@ pub const struct__duckdb_value = extern struct {
     pub const uint64 = __root.duckdb_get_uint64;
     pub const hugeint = __root.duckdb_get_hugeint;
     pub const uhugeint = __root.duckdb_get_uhugeint;
-    pub const varint = __root.duckdb_get_varint;
+    pub const bignum = __root.duckdb_get_bignum;
     pub const decimal = __root.duckdb_get_decimal;
     pub const float = __root.duckdb_get_float;
     pub const double = __root.duckdb_get_double;
     pub const date = __root.duckdb_get_date;
     pub const time = __root.duckdb_get_time;
+    pub const ns = __root.duckdb_get_time_ns;
     pub const tz = __root.duckdb_get_time_tz;
     pub const timestamp = __root.duckdb_get_timestamp;
     pub const s = __root.duckdb_get_timestamp_s;
     pub const ms = __root.duckdb_get_timestamp_ms;
-    pub const ns = __root.duckdb_get_timestamp_ns;
     pub const interval = __root.duckdb_get_interval;
     pub const @"type" = __root.duckdb_get_value_type;
     pub const blob = __root.duckdb_get_blob;
@@ -908,6 +1015,7 @@ pub const struct__duckdb_value = extern struct {
     pub const key = __root.duckdb_get_map_key;
     pub const value = __root.duckdb_get_map_value;
     pub const child = __root.duckdb_get_list_child;
+    pub const to_string = __root.duckdb_value_to_string;
 };
 pub const duckdb_value = [*c]struct__duckdb_value;
 pub const struct__duckdb_profiling_info = extern struct {
@@ -922,179 +1030,75 @@ pub const struct__duckdb_profiling_info = extern struct {
     pub const get_child = __root.duckdb_profiling_info_get_child;
 };
 pub const duckdb_profiling_info = [*c]struct__duckdb_profiling_info;
-pub const struct__duckdb_extension_info = extern struct {
+pub const struct__duckdb_error_data = extern struct {
     internal_ptr: ?*anyopaque = null,
+    pub const duckdb_error_data_error_type = __root.duckdb_error_data_error_type;
+    pub const duckdb_error_data_message = __root.duckdb_error_data_message;
+    pub const duckdb_error_data_has_error = __root.duckdb_error_data_has_error;
+    pub const error_type = __root.duckdb_error_data_error_type;
+    pub const message = __root.duckdb_error_data_message;
+    pub const has_error = __root.duckdb_error_data_has_error;
 };
-pub const duckdb_extension_info = [*c]struct__duckdb_extension_info;
-pub const struct__duckdb_function_info = extern struct {
+pub const duckdb_error_data = [*c]struct__duckdb_error_data;
+pub const struct__duckdb_expression = extern struct {
     internal_ptr: ?*anyopaque = null,
-    pub const duckdb_scalar_function_get_extra_info = __root.duckdb_scalar_function_get_extra_info;
-    pub const duckdb_scalar_function_set_error = __root.duckdb_scalar_function_set_error;
-    pub const duckdb_aggregate_function_get_extra_info = __root.duckdb_aggregate_function_get_extra_info;
-    pub const duckdb_aggregate_function_set_error = __root.duckdb_aggregate_function_set_error;
-    pub const duckdb_function_get_extra_info = __root.duckdb_function_get_extra_info;
-    pub const duckdb_function_get_bind_data = __root.duckdb_function_get_bind_data;
-    pub const duckdb_function_get_init_data = __root.duckdb_function_get_init_data;
-    pub const duckdb_function_get_local_init_data = __root.duckdb_function_get_local_init_data;
-    pub const duckdb_function_set_error = __root.duckdb_function_set_error;
-    pub const duckdb_cast_function_get_extra_info = __root.duckdb_cast_function_get_extra_info;
-    pub const duckdb_cast_function_get_cast_mode = __root.duckdb_cast_function_get_cast_mode;
-    pub const duckdb_cast_function_set_error = __root.duckdb_cast_function_set_error;
-    pub const duckdb_cast_function_set_row_error = __root.duckdb_cast_function_set_row_error;
-    pub const info = __root.duckdb_scalar_function_get_extra_info;
-    pub const @"error" = __root.duckdb_scalar_function_set_error;
-    pub const data = __root.duckdb_function_get_bind_data;
-    pub const mode = __root.duckdb_cast_function_get_cast_mode;
+    pub const duckdb_expression_return_type = __root.duckdb_expression_return_type;
+    pub const duckdb_expression_is_foldable = __root.duckdb_expression_is_foldable;
+    pub const return_type = __root.duckdb_expression_return_type;
+    pub const is_foldable = __root.duckdb_expression_is_foldable;
 };
-pub const duckdb_function_info = [*c]struct__duckdb_function_info;
-pub const struct__duckdb_scalar_function = extern struct {
+pub const duckdb_expression = [*c]struct__duckdb_expression;
+pub const struct__duckdb_vector = extern struct {
     internal_ptr: ?*anyopaque = null,
-    pub const duckdb_scalar_function_set_name = __root.duckdb_scalar_function_set_name;
-    pub const duckdb_scalar_function_set_varargs = __root.duckdb_scalar_function_set_varargs;
-    pub const duckdb_scalar_function_set_special_handling = __root.duckdb_scalar_function_set_special_handling;
-    pub const duckdb_scalar_function_set_volatile = __root.duckdb_scalar_function_set_volatile;
-    pub const duckdb_scalar_function_add_parameter = __root.duckdb_scalar_function_add_parameter;
-    pub const duckdb_scalar_function_set_return_type = __root.duckdb_scalar_function_set_return_type;
-    pub const duckdb_scalar_function_set_extra_info = __root.duckdb_scalar_function_set_extra_info;
-    pub const duckdb_scalar_function_set_function = __root.duckdb_scalar_function_set_function;
-    pub const set_name = __root.duckdb_scalar_function_set_name;
-    pub const set_varargs = __root.duckdb_scalar_function_set_varargs;
-    pub const set_special_handling = __root.duckdb_scalar_function_set_special_handling;
-    pub const set_volatile = __root.duckdb_scalar_function_set_volatile;
-    pub const add_parameter = __root.duckdb_scalar_function_add_parameter;
-    pub const set_return_type = __root.duckdb_scalar_function_set_return_type;
-    pub const set_extra_info = __root.duckdb_scalar_function_set_extra_info;
-    pub const set_function = __root.duckdb_scalar_function_set_function;
+    pub const duckdb_vector_get_column_type = __root.duckdb_vector_get_column_type;
+    pub const duckdb_vector_get_data = __root.duckdb_vector_get_data;
+    pub const duckdb_vector_get_validity = __root.duckdb_vector_get_validity;
+    pub const duckdb_vector_ensure_validity_writable = __root.duckdb_vector_ensure_validity_writable;
+    pub const duckdb_vector_assign_string_element = __root.duckdb_vector_assign_string_element;
+    pub const duckdb_vector_assign_string_element_len = __root.duckdb_vector_assign_string_element_len;
+    pub const duckdb_unsafe_vector_assign_string_element_len = __root.duckdb_unsafe_vector_assign_string_element_len;
+    pub const duckdb_list_vector_get_child = __root.duckdb_list_vector_get_child;
+    pub const duckdb_list_vector_get_size = __root.duckdb_list_vector_get_size;
+    pub const duckdb_list_vector_set_size = __root.duckdb_list_vector_set_size;
+    pub const duckdb_list_vector_reserve = __root.duckdb_list_vector_reserve;
+    pub const duckdb_struct_vector_get_child = __root.duckdb_struct_vector_get_child;
+    pub const duckdb_array_vector_get_child = __root.duckdb_array_vector_get_child;
+    pub const duckdb_slice_vector = __root.duckdb_slice_vector;
+    pub const duckdb_vector_copy_sel = __root.duckdb_vector_copy_sel;
+    pub const duckdb_vector_reference_value = __root.duckdb_vector_reference_value;
+    pub const duckdb_vector_reference_vector = __root.duckdb_vector_reference_vector;
+    pub const get_column_type = __root.duckdb_vector_get_column_type;
+    pub const get_data = __root.duckdb_vector_get_data;
+    pub const get_validity = __root.duckdb_vector_get_validity;
+    pub const ensure_validity_writable = __root.duckdb_vector_ensure_validity_writable;
+    pub const assign_string_element = __root.duckdb_vector_assign_string_element;
+    pub const assign_string_element_len = __root.duckdb_vector_assign_string_element_len;
+    pub const len = __root.duckdb_unsafe_vector_assign_string_element_len;
+    pub const child = __root.duckdb_list_vector_get_child;
+    pub const size = __root.duckdb_list_vector_get_size;
+    pub const reserve = __root.duckdb_list_vector_reserve;
+    pub const vector = __root.duckdb_slice_vector;
+    pub const copy_sel = __root.duckdb_vector_copy_sel;
+    pub const reference_value = __root.duckdb_vector_reference_value;
+    pub const reference_vector = __root.duckdb_vector_reference_vector;
 };
-pub const duckdb_scalar_function = [*c]struct__duckdb_scalar_function;
-pub const struct__duckdb_scalar_function_set = extern struct {
+pub const duckdb_vector = [*c]struct__duckdb_vector;
+pub const struct__duckdb_selection_vector = extern struct {
     internal_ptr: ?*anyopaque = null,
-    pub const duckdb_add_scalar_function_to_set = __root.duckdb_add_scalar_function_to_set;
-    pub const set = __root.duckdb_add_scalar_function_to_set;
+    pub const duckdb_destroy_selection_vector = __root.duckdb_destroy_selection_vector;
+    pub const duckdb_selection_vector_get_data_ptr = __root.duckdb_selection_vector_get_data_ptr;
+    pub const vector = __root.duckdb_destroy_selection_vector;
+    pub const get_data_ptr = __root.duckdb_selection_vector_get_data_ptr;
 };
-pub const duckdb_scalar_function_set = [*c]struct__duckdb_scalar_function_set;
-pub const duckdb_scalar_function_t = ?*const fn (info: duckdb_function_info, input: duckdb_data_chunk, output: duckdb_vector) callconv(.c) void;
-pub const struct__duckdb_aggregate_function = extern struct {
+pub const duckdb_selection_vector = [*c]struct__duckdb_selection_vector;
+pub const struct__duckdb_arrow_options = extern struct {
     internal_ptr: ?*anyopaque = null,
-    pub const duckdb_aggregate_function_set_name = __root.duckdb_aggregate_function_set_name;
-    pub const duckdb_aggregate_function_add_parameter = __root.duckdb_aggregate_function_add_parameter;
-    pub const duckdb_aggregate_function_set_return_type = __root.duckdb_aggregate_function_set_return_type;
-    pub const duckdb_aggregate_function_set_functions = __root.duckdb_aggregate_function_set_functions;
-    pub const duckdb_aggregate_function_set_destructor = __root.duckdb_aggregate_function_set_destructor;
-    pub const duckdb_aggregate_function_set_special_handling = __root.duckdb_aggregate_function_set_special_handling;
-    pub const duckdb_aggregate_function_set_extra_info = __root.duckdb_aggregate_function_set_extra_info;
-    pub const set_name = __root.duckdb_aggregate_function_set_name;
-    pub const add_parameter = __root.duckdb_aggregate_function_add_parameter;
-    pub const set_return_type = __root.duckdb_aggregate_function_set_return_type;
-    pub const set_functions = __root.duckdb_aggregate_function_set_functions;
-    pub const set_destructor = __root.duckdb_aggregate_function_set_destructor;
-    pub const set_special_handling = __root.duckdb_aggregate_function_set_special_handling;
-    pub const set_extra_info = __root.duckdb_aggregate_function_set_extra_info;
+    pub const duckdb_to_arrow_schema = __root.duckdb_to_arrow_schema;
+    pub const duckdb_data_chunk_to_arrow = __root.duckdb_data_chunk_to_arrow;
+    pub const schema = __root.duckdb_to_arrow_schema;
+    pub const arrow = __root.duckdb_data_chunk_to_arrow;
 };
-pub const duckdb_aggregate_function = [*c]struct__duckdb_aggregate_function;
-pub const struct__duckdb_aggregate_function_set = extern struct {
-    internal_ptr: ?*anyopaque = null,
-    pub const duckdb_add_aggregate_function_to_set = __root.duckdb_add_aggregate_function_to_set;
-    pub const set = __root.duckdb_add_aggregate_function_to_set;
-};
-pub const duckdb_aggregate_function_set = [*c]struct__duckdb_aggregate_function_set;
-pub const struct__duckdb_aggregate_state = extern struct {
-    internal_ptr: ?*anyopaque = null,
-};
-pub const duckdb_aggregate_state = [*c]struct__duckdb_aggregate_state;
-pub const duckdb_aggregate_state_size = ?*const fn (info: duckdb_function_info) callconv(.c) idx_t;
-pub const duckdb_aggregate_init_t = ?*const fn (info: duckdb_function_info, state: duckdb_aggregate_state) callconv(.c) void;
-pub const duckdb_aggregate_destroy_t = ?*const fn (states: [*c]duckdb_aggregate_state, count: idx_t) callconv(.c) void;
-pub const duckdb_aggregate_update_t = ?*const fn (info: duckdb_function_info, input: duckdb_data_chunk, states: [*c]duckdb_aggregate_state) callconv(.c) void;
-pub const duckdb_aggregate_combine_t = ?*const fn (info: duckdb_function_info, source: [*c]duckdb_aggregate_state, target: [*c]duckdb_aggregate_state, count: idx_t) callconv(.c) void;
-pub const duckdb_aggregate_finalize_t = ?*const fn (info: duckdb_function_info, source: [*c]duckdb_aggregate_state, result: duckdb_vector, count: idx_t, offset: idx_t) callconv(.c) void;
-pub const struct__duckdb_table_function = extern struct {
-    internal_ptr: ?*anyopaque = null,
-    pub const duckdb_table_function_set_name = __root.duckdb_table_function_set_name;
-    pub const duckdb_table_function_add_parameter = __root.duckdb_table_function_add_parameter;
-    pub const duckdb_table_function_add_named_parameter = __root.duckdb_table_function_add_named_parameter;
-    pub const duckdb_table_function_set_extra_info = __root.duckdb_table_function_set_extra_info;
-    pub const duckdb_table_function_set_bind = __root.duckdb_table_function_set_bind;
-    pub const duckdb_table_function_set_init = __root.duckdb_table_function_set_init;
-    pub const duckdb_table_function_set_local_init = __root.duckdb_table_function_set_local_init;
-    pub const duckdb_table_function_set_function = __root.duckdb_table_function_set_function;
-    pub const duckdb_table_function_supports_projection_pushdown = __root.duckdb_table_function_supports_projection_pushdown;
-    pub const set_name = __root.duckdb_table_function_set_name;
-    pub const add_parameter = __root.duckdb_table_function_add_parameter;
-    pub const add_named_parameter = __root.duckdb_table_function_add_named_parameter;
-    pub const set_extra_info = __root.duckdb_table_function_set_extra_info;
-    pub const set_bind = __root.duckdb_table_function_set_bind;
-    pub const set_init = __root.duckdb_table_function_set_init;
-    pub const set_local_init = __root.duckdb_table_function_set_local_init;
-    pub const set_function = __root.duckdb_table_function_set_function;
-    pub const supports_projection_pushdown = __root.duckdb_table_function_supports_projection_pushdown;
-};
-pub const duckdb_table_function = [*c]struct__duckdb_table_function;
-pub const struct__duckdb_bind_info = extern struct {
-    internal_ptr: ?*anyopaque = null,
-    pub const duckdb_bind_get_extra_info = __root.duckdb_bind_get_extra_info;
-    pub const duckdb_bind_add_result_column = __root.duckdb_bind_add_result_column;
-    pub const duckdb_bind_get_parameter_count = __root.duckdb_bind_get_parameter_count;
-    pub const duckdb_bind_get_parameter = __root.duckdb_bind_get_parameter;
-    pub const duckdb_bind_get_named_parameter = __root.duckdb_bind_get_named_parameter;
-    pub const duckdb_bind_set_bind_data = __root.duckdb_bind_set_bind_data;
-    pub const duckdb_bind_set_cardinality = __root.duckdb_bind_set_cardinality;
-    pub const duckdb_bind_set_error = __root.duckdb_bind_set_error;
-    pub const info = __root.duckdb_bind_get_extra_info;
-    pub const column = __root.duckdb_bind_add_result_column;
-    pub const count = __root.duckdb_bind_get_parameter_count;
-    pub const parameter = __root.duckdb_bind_get_parameter;
-    pub const data = __root.duckdb_bind_set_bind_data;
-    pub const cardinality = __root.duckdb_bind_set_cardinality;
-    pub const @"error" = __root.duckdb_bind_set_error;
-};
-pub const duckdb_bind_info = [*c]struct__duckdb_bind_info;
-pub const struct__duckdb_init_info = extern struct {
-    internal_ptr: ?*anyopaque = null,
-    pub const duckdb_init_get_extra_info = __root.duckdb_init_get_extra_info;
-    pub const duckdb_init_get_bind_data = __root.duckdb_init_get_bind_data;
-    pub const duckdb_init_set_init_data = __root.duckdb_init_set_init_data;
-    pub const duckdb_init_get_column_count = __root.duckdb_init_get_column_count;
-    pub const duckdb_init_get_column_index = __root.duckdb_init_get_column_index;
-    pub const duckdb_init_set_max_threads = __root.duckdb_init_set_max_threads;
-    pub const duckdb_init_set_error = __root.duckdb_init_set_error;
-    pub const info = __root.duckdb_init_get_extra_info;
-    pub const data = __root.duckdb_init_get_bind_data;
-    pub const count = __root.duckdb_init_get_column_count;
-    pub const index = __root.duckdb_init_get_column_index;
-    pub const threads = __root.duckdb_init_set_max_threads;
-    pub const @"error" = __root.duckdb_init_set_error;
-};
-pub const duckdb_init_info = [*c]struct__duckdb_init_info;
-pub const duckdb_table_function_bind_t = ?*const fn (info: duckdb_bind_info) callconv(.c) void;
-pub const duckdb_table_function_init_t = ?*const fn (info: duckdb_init_info) callconv(.c) void;
-pub const duckdb_table_function_t = ?*const fn (info: duckdb_function_info, output: duckdb_data_chunk) callconv(.c) void;
-pub const struct__duckdb_cast_function = extern struct {
-    internal_ptr: ?*anyopaque = null,
-    pub const duckdb_cast_function_set_source_type = __root.duckdb_cast_function_set_source_type;
-    pub const duckdb_cast_function_set_target_type = __root.duckdb_cast_function_set_target_type;
-    pub const duckdb_cast_function_set_implicit_cast_cost = __root.duckdb_cast_function_set_implicit_cast_cost;
-    pub const duckdb_cast_function_set_function = __root.duckdb_cast_function_set_function;
-    pub const duckdb_cast_function_set_extra_info = __root.duckdb_cast_function_set_extra_info;
-    pub const set_source_type = __root.duckdb_cast_function_set_source_type;
-    pub const set_target_type = __root.duckdb_cast_function_set_target_type;
-    pub const set_implicit_cast_cost = __root.duckdb_cast_function_set_implicit_cast_cost;
-    pub const set_function = __root.duckdb_cast_function_set_function;
-    pub const set_extra_info = __root.duckdb_cast_function_set_extra_info;
-};
-pub const duckdb_cast_function = [*c]struct__duckdb_cast_function;
-pub const duckdb_cast_function_t = ?*const fn (info: duckdb_function_info, count: idx_t, input: duckdb_vector, output: duckdb_vector) callconv(.c) bool;
-pub const struct__duckdb_replacement_scan_info = extern struct {
-    internal_ptr: ?*anyopaque = null,
-    pub const duckdb_replacement_scan_set_function_name = __root.duckdb_replacement_scan_set_function_name;
-    pub const duckdb_replacement_scan_add_parameter = __root.duckdb_replacement_scan_add_parameter;
-    pub const duckdb_replacement_scan_set_error = __root.duckdb_replacement_scan_set_error;
-    pub const name = __root.duckdb_replacement_scan_set_function_name;
-    pub const parameter = __root.duckdb_replacement_scan_add_parameter;
-    pub const @"error" = __root.duckdb_replacement_scan_set_error;
-};
-pub const duckdb_replacement_scan_info = [*c]struct__duckdb_replacement_scan_info;
-pub const duckdb_replacement_callback_t = ?*const fn (info: duckdb_replacement_scan_info, table_name: [*c]const u8, data: ?*anyopaque) callconv(.c) void;
+pub const duckdb_arrow_options = [*c]struct__duckdb_arrow_options;
 pub const struct__duckdb_arrow = extern struct {
     internal_ptr: ?*anyopaque = null,
     pub const duckdb_query_arrow_schema = __root.duckdb_query_arrow_schema;
@@ -1123,74 +1127,364 @@ pub const struct__duckdb_arrow_array = extern struct {
     internal_ptr: ?*anyopaque = null,
 };
 pub const duckdb_arrow_array = [*c]struct__duckdb_arrow_array;
-pub const struct_duckdb_extension_access = extern struct {
-    set_error: ?*const fn (info: duckdb_extension_info, @"error": [*c]const u8) callconv(.c) void = null,
-    get_database: ?*const fn (info: duckdb_extension_info) callconv(.c) [*c]duckdb_database = null,
-    get_api: ?*const fn (info: duckdb_extension_info, version: [*c]const u8) callconv(.c) ?*const anyopaque = null,
+pub const struct__duckdb_arrow_converted_schema = extern struct {
+    internal_ptr: ?*anyopaque = null,
 };
-pub extern fn duckdb_create_instance_cache(...) duckdb_instance_cache;
-pub extern fn duckdb_get_or_create_from_cache(instance_cache: duckdb_instance_cache, path: [*c]const u8, out_database: [*c]duckdb_database, config: duckdb_config, out_error: [*c][*c]u8) duckdb_state;
-pub extern fn duckdb_destroy_instance_cache(instance_cache: [*c]duckdb_instance_cache) void;
-pub extern fn duckdb_open(path: [*c]const u8, out_database: [*c]duckdb_database) duckdb_state;
-pub extern fn duckdb_open_ext(path: [*c]const u8, out_database: [*c]duckdb_database, config: duckdb_config, out_error: [*c][*c]u8) duckdb_state;
-pub extern fn duckdb_close(database: [*c]duckdb_database) void;
-pub extern fn duckdb_connect(database: duckdb_database, out_connection: [*c]duckdb_connection) duckdb_state;
-pub extern fn duckdb_interrupt(connection: duckdb_connection) void;
-pub extern fn duckdb_query_progress(connection: duckdb_connection) duckdb_query_progress_type;
-pub extern fn duckdb_disconnect(connection: [*c]duckdb_connection) void;
-pub extern fn duckdb_library_version(...) [*c]const u8;
-pub extern fn duckdb_create_config(out_config: [*c]duckdb_config) duckdb_state;
-pub extern fn duckdb_config_count(...) usize;
-pub extern fn duckdb_get_config_flag(index: usize, out_name: [*c][*c]const u8, out_description: [*c][*c]const u8) duckdb_state;
-pub extern fn duckdb_set_config(config: duckdb_config, name: [*c]const u8, option: [*c]const u8) duckdb_state;
-pub extern fn duckdb_destroy_config(config: [*c]duckdb_config) void;
-pub extern fn duckdb_query(connection: duckdb_connection, query: [*c]const u8, out_result: [*c]duckdb_result) duckdb_state;
-pub extern fn duckdb_destroy_result(result: [*c]duckdb_result) void;
-pub extern fn duckdb_column_name(result: [*c]duckdb_result, col: idx_t) [*c]const u8;
-pub extern fn duckdb_column_type(result: [*c]duckdb_result, col: idx_t) duckdb_type;
-pub extern fn duckdb_result_statement_type(result: duckdb_result) duckdb_statement_type;
-pub extern fn duckdb_column_logical_type(result: [*c]duckdb_result, col: idx_t) duckdb_logical_type;
-pub extern fn duckdb_column_count(result: [*c]duckdb_result) idx_t;
-pub extern fn duckdb_row_count(result: [*c]duckdb_result) idx_t;
-pub extern fn duckdb_rows_changed(result: [*c]duckdb_result) idx_t;
-pub extern fn duckdb_column_data(result: [*c]duckdb_result, col: idx_t) ?*anyopaque;
-pub extern fn duckdb_nullmask_data(result: [*c]duckdb_result, col: idx_t) [*c]bool;
-pub extern fn duckdb_result_error(result: [*c]duckdb_result) [*c]const u8;
-pub extern fn duckdb_result_error_type(result: [*c]duckdb_result) duckdb_error_type;
-pub extern fn duckdb_result_get_chunk(result: duckdb_result, chunk_index: idx_t) duckdb_data_chunk;
-pub extern fn duckdb_result_is_streaming(result: duckdb_result) bool;
-pub extern fn duckdb_result_chunk_count(result: duckdb_result) idx_t;
-pub extern fn duckdb_result_return_type(result: duckdb_result) duckdb_result_type;
-pub extern fn duckdb_value_boolean(result: [*c]duckdb_result, col: idx_t, row: idx_t) bool;
-pub extern fn duckdb_value_int8(result: [*c]duckdb_result, col: idx_t, row: idx_t) i8;
-pub extern fn duckdb_value_int16(result: [*c]duckdb_result, col: idx_t, row: idx_t) i16;
-pub extern fn duckdb_value_int32(result: [*c]duckdb_result, col: idx_t, row: idx_t) i32;
-pub extern fn duckdb_value_int64(result: [*c]duckdb_result, col: idx_t, row: idx_t) i64;
-pub extern fn duckdb_value_hugeint(result: [*c]duckdb_result, col: idx_t, row: idx_t) duckdb_hugeint;
-pub extern fn duckdb_value_uhugeint(result: [*c]duckdb_result, col: idx_t, row: idx_t) duckdb_uhugeint;
-pub extern fn duckdb_value_decimal(result: [*c]duckdb_result, col: idx_t, row: idx_t) duckdb_decimal;
-pub extern fn duckdb_value_uint8(result: [*c]duckdb_result, col: idx_t, row: idx_t) u8;
-pub extern fn duckdb_value_uint16(result: [*c]duckdb_result, col: idx_t, row: idx_t) u16;
-pub extern fn duckdb_value_uint32(result: [*c]duckdb_result, col: idx_t, row: idx_t) u32;
-pub extern fn duckdb_value_uint64(result: [*c]duckdb_result, col: idx_t, row: idx_t) u64;
-pub extern fn duckdb_value_float(result: [*c]duckdb_result, col: idx_t, row: idx_t) f32;
-pub extern fn duckdb_value_double(result: [*c]duckdb_result, col: idx_t, row: idx_t) f64;
-pub extern fn duckdb_value_date(result: [*c]duckdb_result, col: idx_t, row: idx_t) duckdb_date;
-pub extern fn duckdb_value_time(result: [*c]duckdb_result, col: idx_t, row: idx_t) duckdb_time;
-pub extern fn duckdb_value_timestamp(result: [*c]duckdb_result, col: idx_t, row: idx_t) duckdb_timestamp;
-pub extern fn duckdb_value_interval(result: [*c]duckdb_result, col: idx_t, row: idx_t) duckdb_interval;
-pub extern fn duckdb_value_varchar(result: [*c]duckdb_result, col: idx_t, row: idx_t) [*c]u8;
-pub extern fn duckdb_value_string(result: [*c]duckdb_result, col: idx_t, row: idx_t) duckdb_string;
-pub extern fn duckdb_value_varchar_internal(result: [*c]duckdb_result, col: idx_t, row: idx_t) [*c]u8;
-pub extern fn duckdb_value_string_internal(result: [*c]duckdb_result, col: idx_t, row: idx_t) duckdb_string;
-pub extern fn duckdb_value_blob(result: [*c]duckdb_result, col: idx_t, row: idx_t) duckdb_blob;
-pub extern fn duckdb_value_is_null(result: [*c]duckdb_result, col: idx_t, row: idx_t) bool;
-pub extern fn duckdb_malloc(size: usize) ?*anyopaque;
-pub extern fn duckdb_free(ptr: ?*anyopaque) void;
-pub extern fn duckdb_vector_size(...) idx_t;
-pub extern fn duckdb_string_is_inlined(string: duckdb_string_t) bool;
-pub extern fn duckdb_string_t_length(string: duckdb_string_t) u32;
-pub extern fn duckdb_string_t_data(string: [*c]duckdb_string_t) [*c]const u8;
+pub const duckdb_arrow_converted_schema = [*c]struct__duckdb_arrow_converted_schema;
+pub const struct__duckdb_file_open_options = extern struct {
+    internal_ptr: ?*anyopaque = null,
+    pub const duckdb_file_open_options_set_flag = __root.duckdb_file_open_options_set_flag;
+    pub const set_flag = __root.duckdb_file_open_options_set_flag;
+};
+pub const duckdb_file_open_options = [*c]struct__duckdb_file_open_options;
+pub const struct__duckdb_file_system = extern struct {
+    internal_ptr: ?*anyopaque = null,
+    pub const duckdb_file_system_error_data = __root.duckdb_file_system_error_data;
+    pub const duckdb_file_system_open = __root.duckdb_file_system_open;
+    pub const error_data = __root.duckdb_file_system_error_data;
+    pub const open = __root.duckdb_file_system_open;
+};
+pub const duckdb_file_system = [*c]struct__duckdb_file_system;
+pub const struct__duckdb_file_handle = extern struct {
+    internal_ptr: ?*anyopaque = null,
+    pub const duckdb_file_handle_error_data = __root.duckdb_file_handle_error_data;
+    pub const duckdb_file_handle_read = __root.duckdb_file_handle_read;
+    pub const duckdb_file_handle_write = __root.duckdb_file_handle_write;
+    pub const duckdb_file_handle_tell = __root.duckdb_file_handle_tell;
+    pub const duckdb_file_handle_size = __root.duckdb_file_handle_size;
+    pub const duckdb_file_handle_seek = __root.duckdb_file_handle_seek;
+    pub const duckdb_file_handle_sync = __root.duckdb_file_handle_sync;
+    pub const duckdb_file_handle_close = __root.duckdb_file_handle_close;
+    pub const error_data = __root.duckdb_file_handle_error_data;
+    pub const read = __root.duckdb_file_handle_read;
+    pub const write = __root.duckdb_file_handle_write;
+    pub const tell = __root.duckdb_file_handle_tell;
+    pub const size = __root.duckdb_file_handle_size;
+    pub const seek = __root.duckdb_file_handle_seek;
+    pub const sync = __root.duckdb_file_handle_sync;
+    pub const close = __root.duckdb_file_handle_close;
+};
+pub const duckdb_file_handle = [*c]struct__duckdb_file_handle;
+pub const struct__duckdb_catalog = extern struct {
+    internal_ptr: ?*anyopaque = null,
+    pub const duckdb_catalog_get_type_name = __root.duckdb_catalog_get_type_name;
+    pub const duckdb_catalog_get_entry = __root.duckdb_catalog_get_entry;
+    pub const get_type_name = __root.duckdb_catalog_get_type_name;
+    pub const get_entry = __root.duckdb_catalog_get_entry;
+};
+pub const duckdb_catalog = [*c]struct__duckdb_catalog;
+pub const struct__duckdb_catalog_entry = extern struct {
+    internal_ptr: ?*anyopaque = null,
+    pub const duckdb_catalog_entry_get_type = __root.duckdb_catalog_entry_get_type;
+    pub const duckdb_catalog_entry_get_name = __root.duckdb_catalog_entry_get_name;
+    pub const get_type = __root.duckdb_catalog_entry_get_type;
+    pub const get_name = __root.duckdb_catalog_entry_get_name;
+};
+pub const duckdb_catalog_entry = [*c]struct__duckdb_catalog_entry;
+pub const duckdb_task_state = ?*anyopaque;
+pub const struct__duckdb_scalar_function = extern struct {
+    internal_ptr: ?*anyopaque = null,
+    pub const duckdb_scalar_function_set_name = __root.duckdb_scalar_function_set_name;
+    pub const duckdb_scalar_function_set_varargs = __root.duckdb_scalar_function_set_varargs;
+    pub const duckdb_scalar_function_set_special_handling = __root.duckdb_scalar_function_set_special_handling;
+    pub const duckdb_scalar_function_set_volatile = __root.duckdb_scalar_function_set_volatile;
+    pub const duckdb_scalar_function_add_parameter = __root.duckdb_scalar_function_add_parameter;
+    pub const duckdb_scalar_function_set_return_type = __root.duckdb_scalar_function_set_return_type;
+    pub const duckdb_scalar_function_set_extra_info = __root.duckdb_scalar_function_set_extra_info;
+    pub const duckdb_scalar_function_set_bind = __root.duckdb_scalar_function_set_bind;
+    pub const duckdb_scalar_function_set_function = __root.duckdb_scalar_function_set_function;
+    pub const duckdb_scalar_function_set_init = __root.duckdb_scalar_function_set_init;
+    pub const set_name = __root.duckdb_scalar_function_set_name;
+    pub const set_varargs = __root.duckdb_scalar_function_set_varargs;
+    pub const set_special_handling = __root.duckdb_scalar_function_set_special_handling;
+    pub const set_volatile = __root.duckdb_scalar_function_set_volatile;
+    pub const add_parameter = __root.duckdb_scalar_function_add_parameter;
+    pub const set_return_type = __root.duckdb_scalar_function_set_return_type;
+    pub const set_extra_info = __root.duckdb_scalar_function_set_extra_info;
+    pub const set_bind = __root.duckdb_scalar_function_set_bind;
+    pub const set_function = __root.duckdb_scalar_function_set_function;
+    pub const set_init = __root.duckdb_scalar_function_set_init;
+};
+pub const duckdb_scalar_function = [*c]struct__duckdb_scalar_function;
+pub const struct__duckdb_scalar_function_set = extern struct {
+    internal_ptr: ?*anyopaque = null,
+    pub const duckdb_add_scalar_function_to_set = __root.duckdb_add_scalar_function_to_set;
+    pub const set = __root.duckdb_add_scalar_function_to_set;
+};
+pub const duckdb_scalar_function_set = [*c]struct__duckdb_scalar_function_set;
+pub const struct__duckdb_aggregate_function = extern struct {
+    internal_ptr: ?*anyopaque = null,
+    pub const duckdb_aggregate_function_set_name = __root.duckdb_aggregate_function_set_name;
+    pub const duckdb_aggregate_function_add_parameter = __root.duckdb_aggregate_function_add_parameter;
+    pub const duckdb_aggregate_function_set_return_type = __root.duckdb_aggregate_function_set_return_type;
+    pub const duckdb_aggregate_function_set_functions = __root.duckdb_aggregate_function_set_functions;
+    pub const duckdb_aggregate_function_set_destructor = __root.duckdb_aggregate_function_set_destructor;
+    pub const duckdb_aggregate_function_set_special_handling = __root.duckdb_aggregate_function_set_special_handling;
+    pub const duckdb_aggregate_function_set_extra_info = __root.duckdb_aggregate_function_set_extra_info;
+    pub const set_name = __root.duckdb_aggregate_function_set_name;
+    pub const add_parameter = __root.duckdb_aggregate_function_add_parameter;
+    pub const set_return_type = __root.duckdb_aggregate_function_set_return_type;
+    pub const set_functions = __root.duckdb_aggregate_function_set_functions;
+    pub const set_destructor = __root.duckdb_aggregate_function_set_destructor;
+    pub const set_special_handling = __root.duckdb_aggregate_function_set_special_handling;
+    pub const set_extra_info = __root.duckdb_aggregate_function_set_extra_info;
+};
+pub const duckdb_aggregate_function = [*c]struct__duckdb_aggregate_function;
+pub const struct__duckdb_aggregate_function_set = extern struct {
+    internal_ptr: ?*anyopaque = null,
+    pub const duckdb_add_aggregate_function_to_set = __root.duckdb_add_aggregate_function_to_set;
+    pub const set = __root.duckdb_add_aggregate_function_to_set;
+};
+pub const duckdb_aggregate_function_set = [*c]struct__duckdb_aggregate_function_set;
+pub const struct__duckdb_aggregate_state = extern struct {
+    internal_ptr: ?*anyopaque = null,
+};
+pub const duckdb_aggregate_state = [*c]struct__duckdb_aggregate_state;
+pub const struct__duckdb_table_function = extern struct {
+    internal_ptr: ?*anyopaque = null,
+    pub const duckdb_table_function_set_name = __root.duckdb_table_function_set_name;
+    pub const duckdb_table_function_add_parameter = __root.duckdb_table_function_add_parameter;
+    pub const duckdb_table_function_add_named_parameter = __root.duckdb_table_function_add_named_parameter;
+    pub const duckdb_table_function_set_extra_info = __root.duckdb_table_function_set_extra_info;
+    pub const duckdb_table_function_set_bind = __root.duckdb_table_function_set_bind;
+    pub const duckdb_table_function_set_init = __root.duckdb_table_function_set_init;
+    pub const duckdb_table_function_set_local_init = __root.duckdb_table_function_set_local_init;
+    pub const duckdb_table_function_set_function = __root.duckdb_table_function_set_function;
+    pub const duckdb_table_function_supports_projection_pushdown = __root.duckdb_table_function_supports_projection_pushdown;
+    pub const set_name = __root.duckdb_table_function_set_name;
+    pub const add_parameter = __root.duckdb_table_function_add_parameter;
+    pub const add_named_parameter = __root.duckdb_table_function_add_named_parameter;
+    pub const set_extra_info = __root.duckdb_table_function_set_extra_info;
+    pub const set_bind = __root.duckdb_table_function_set_bind;
+    pub const set_init = __root.duckdb_table_function_set_init;
+    pub const set_local_init = __root.duckdb_table_function_set_local_init;
+    pub const set_function = __root.duckdb_table_function_set_function;
+    pub const supports_projection_pushdown = __root.duckdb_table_function_supports_projection_pushdown;
+};
+pub const duckdb_table_function = [*c]struct__duckdb_table_function;
+pub const struct__duckdb_cast_function = extern struct {
+    internal_ptr: ?*anyopaque = null,
+    pub const duckdb_cast_function_set_source_type = __root.duckdb_cast_function_set_source_type;
+    pub const duckdb_cast_function_set_target_type = __root.duckdb_cast_function_set_target_type;
+    pub const duckdb_cast_function_set_implicit_cast_cost = __root.duckdb_cast_function_set_implicit_cast_cost;
+    pub const duckdb_cast_function_set_function = __root.duckdb_cast_function_set_function;
+    pub const duckdb_cast_function_set_extra_info = __root.duckdb_cast_function_set_extra_info;
+    pub const set_source_type = __root.duckdb_cast_function_set_source_type;
+    pub const set_target_type = __root.duckdb_cast_function_set_target_type;
+    pub const set_implicit_cast_cost = __root.duckdb_cast_function_set_implicit_cast_cost;
+    pub const set_function = __root.duckdb_cast_function_set_function;
+    pub const set_extra_info = __root.duckdb_cast_function_set_extra_info;
+};
+pub const duckdb_cast_function = [*c]struct__duckdb_cast_function;
+pub const struct__duckdb_copy_function = extern struct {
+    internal_ptr: ?*anyopaque = null,
+    pub const duckdb_copy_function_set_name = __root.duckdb_copy_function_set_name;
+    pub const duckdb_copy_function_set_extra_info = __root.duckdb_copy_function_set_extra_info;
+    pub const duckdb_copy_function_set_bind = __root.duckdb_copy_function_set_bind;
+    pub const duckdb_copy_function_set_global_init = __root.duckdb_copy_function_set_global_init;
+    pub const duckdb_copy_function_set_sink = __root.duckdb_copy_function_set_sink;
+    pub const duckdb_copy_function_set_finalize = __root.duckdb_copy_function_set_finalize;
+    pub const duckdb_copy_function_set_copy_from_function = __root.duckdb_copy_function_set_copy_from_function;
+    pub const set_name = __root.duckdb_copy_function_set_name;
+    pub const set_extra_info = __root.duckdb_copy_function_set_extra_info;
+    pub const set_bind = __root.duckdb_copy_function_set_bind;
+    pub const set_global_init = __root.duckdb_copy_function_set_global_init;
+    pub const set_sink = __root.duckdb_copy_function_set_sink;
+    pub const set_finalize = __root.duckdb_copy_function_set_finalize;
+    pub const set_copy_from_function = __root.duckdb_copy_function_set_copy_from_function;
+};
+pub const duckdb_copy_function = [*c]struct__duckdb_copy_function;
+pub const struct__duckdb_copy_function_bind_info = extern struct {
+    internal_ptr: ?*anyopaque = null,
+    pub const duckdb_copy_function_bind_set_error = __root.duckdb_copy_function_bind_set_error;
+    pub const duckdb_copy_function_bind_get_extra_info = __root.duckdb_copy_function_bind_get_extra_info;
+    pub const duckdb_copy_function_bind_get_client_context = __root.duckdb_copy_function_bind_get_client_context;
+    pub const duckdb_copy_function_bind_get_column_count = __root.duckdb_copy_function_bind_get_column_count;
+    pub const duckdb_copy_function_bind_get_column_type = __root.duckdb_copy_function_bind_get_column_type;
+    pub const duckdb_copy_function_bind_get_options = __root.duckdb_copy_function_bind_get_options;
+    pub const duckdb_copy_function_bind_set_bind_data = __root.duckdb_copy_function_bind_set_bind_data;
+    pub const @"error" = __root.duckdb_copy_function_bind_set_error;
+    pub const info = __root.duckdb_copy_function_bind_get_extra_info;
+    pub const context = __root.duckdb_copy_function_bind_get_client_context;
+    pub const count = __root.duckdb_copy_function_bind_get_column_count;
+    pub const @"type" = __root.duckdb_copy_function_bind_get_column_type;
+    pub const options = __root.duckdb_copy_function_bind_get_options;
+    pub const data = __root.duckdb_copy_function_bind_set_bind_data;
+};
+pub const duckdb_copy_function_bind_info = [*c]struct__duckdb_copy_function_bind_info;
+pub const struct__duckdb_copy_function_global_init_info = extern struct {
+    internal_ptr: ?*anyopaque = null,
+    pub const duckdb_copy_function_global_init_set_error = __root.duckdb_copy_function_global_init_set_error;
+    pub const duckdb_copy_function_global_init_get_extra_info = __root.duckdb_copy_function_global_init_get_extra_info;
+    pub const duckdb_copy_function_global_init_get_client_context = __root.duckdb_copy_function_global_init_get_client_context;
+    pub const duckdb_copy_function_global_init_get_bind_data = __root.duckdb_copy_function_global_init_get_bind_data;
+    pub const duckdb_copy_function_global_init_get_file_path = __root.duckdb_copy_function_global_init_get_file_path;
+    pub const duckdb_copy_function_global_init_set_global_state = __root.duckdb_copy_function_global_init_set_global_state;
+    pub const @"error" = __root.duckdb_copy_function_global_init_set_error;
+    pub const info = __root.duckdb_copy_function_global_init_get_extra_info;
+    pub const context = __root.duckdb_copy_function_global_init_get_client_context;
+    pub const data = __root.duckdb_copy_function_global_init_get_bind_data;
+    pub const path = __root.duckdb_copy_function_global_init_get_file_path;
+    pub const state = __root.duckdb_copy_function_global_init_set_global_state;
+};
+pub const duckdb_copy_function_global_init_info = [*c]struct__duckdb_copy_function_global_init_info;
+pub const struct__duckdb_copy_function_sink_info = extern struct {
+    internal_ptr: ?*anyopaque = null,
+    pub const duckdb_copy_function_sink_set_error = __root.duckdb_copy_function_sink_set_error;
+    pub const duckdb_copy_function_sink_get_extra_info = __root.duckdb_copy_function_sink_get_extra_info;
+    pub const duckdb_copy_function_sink_get_client_context = __root.duckdb_copy_function_sink_get_client_context;
+    pub const duckdb_copy_function_sink_get_bind_data = __root.duckdb_copy_function_sink_get_bind_data;
+    pub const duckdb_copy_function_sink_get_global_state = __root.duckdb_copy_function_sink_get_global_state;
+    pub const @"error" = __root.duckdb_copy_function_sink_set_error;
+    pub const info = __root.duckdb_copy_function_sink_get_extra_info;
+    pub const context = __root.duckdb_copy_function_sink_get_client_context;
+    pub const data = __root.duckdb_copy_function_sink_get_bind_data;
+    pub const state = __root.duckdb_copy_function_sink_get_global_state;
+};
+pub const duckdb_copy_function_sink_info = [*c]struct__duckdb_copy_function_sink_info;
+pub const struct__duckdb_copy_function_finalize_info = extern struct {
+    internal_ptr: ?*anyopaque = null,
+    pub const duckdb_copy_function_finalize_set_error = __root.duckdb_copy_function_finalize_set_error;
+    pub const duckdb_copy_function_finalize_get_extra_info = __root.duckdb_copy_function_finalize_get_extra_info;
+    pub const duckdb_copy_function_finalize_get_client_context = __root.duckdb_copy_function_finalize_get_client_context;
+    pub const duckdb_copy_function_finalize_get_bind_data = __root.duckdb_copy_function_finalize_get_bind_data;
+    pub const duckdb_copy_function_finalize_get_global_state = __root.duckdb_copy_function_finalize_get_global_state;
+    pub const @"error" = __root.duckdb_copy_function_finalize_set_error;
+    pub const info = __root.duckdb_copy_function_finalize_get_extra_info;
+    pub const context = __root.duckdb_copy_function_finalize_get_client_context;
+    pub const data = __root.duckdb_copy_function_finalize_get_bind_data;
+    pub const state = __root.duckdb_copy_function_finalize_get_global_state;
+};
+pub const duckdb_copy_function_finalize_info = [*c]struct__duckdb_copy_function_finalize_info;
+pub const struct__duckdb_replacement_scan_info = extern struct {
+    internal_ptr: ?*anyopaque = null,
+    pub const duckdb_replacement_scan_set_function_name = __root.duckdb_replacement_scan_set_function_name;
+    pub const duckdb_replacement_scan_add_parameter = __root.duckdb_replacement_scan_add_parameter;
+    pub const duckdb_replacement_scan_set_error = __root.duckdb_replacement_scan_set_error;
+    pub const name = __root.duckdb_replacement_scan_set_function_name;
+    pub const parameter = __root.duckdb_replacement_scan_add_parameter;
+    pub const @"error" = __root.duckdb_replacement_scan_set_error;
+};
+pub const duckdb_replacement_scan_info = [*c]struct__duckdb_replacement_scan_info;
+pub const struct__duckdb_log_storage = extern struct {
+    internal_ptr: ?*anyopaque = null,
+    pub const duckdb_log_storage_set_write_log_entry = __root.duckdb_log_storage_set_write_log_entry;
+    pub const duckdb_log_storage_set_extra_data = __root.duckdb_log_storage_set_extra_data;
+    pub const duckdb_log_storage_set_name = __root.duckdb_log_storage_set_name;
+    pub const set_write_log_entry = __root.duckdb_log_storage_set_write_log_entry;
+    pub const set_extra_data = __root.duckdb_log_storage_set_extra_data;
+    pub const set_name = __root.duckdb_log_storage_set_name;
+};
+pub const duckdb_log_storage = [*c]struct__duckdb_log_storage;
+pub const struct__duckdb_function_info = extern struct {
+    internal_ptr: ?*anyopaque = null,
+    pub const duckdb_aggregate_function_get_extra_info = __root.duckdb_aggregate_function_get_extra_info;
+    pub const duckdb_aggregate_function_set_error = __root.duckdb_aggregate_function_set_error;
+    pub const duckdb_cast_function_get_extra_info = __root.duckdb_cast_function_get_extra_info;
+    pub const duckdb_cast_function_get_cast_mode = __root.duckdb_cast_function_get_cast_mode;
+    pub const duckdb_cast_function_set_error = __root.duckdb_cast_function_set_error;
+    pub const duckdb_cast_function_set_row_error = __root.duckdb_cast_function_set_row_error;
+    pub const duckdb_scalar_function_get_extra_info = __root.duckdb_scalar_function_get_extra_info;
+    pub const duckdb_scalar_function_get_bind_data = __root.duckdb_scalar_function_get_bind_data;
+    pub const duckdb_scalar_function_set_error = __root.duckdb_scalar_function_set_error;
+    pub const duckdb_scalar_function_get_state = __root.duckdb_scalar_function_get_state;
+    pub const duckdb_function_get_extra_info = __root.duckdb_function_get_extra_info;
+    pub const duckdb_function_get_bind_data = __root.duckdb_function_get_bind_data;
+    pub const duckdb_function_get_init_data = __root.duckdb_function_get_init_data;
+    pub const duckdb_function_get_local_init_data = __root.duckdb_function_get_local_init_data;
+    pub const duckdb_function_set_error = __root.duckdb_function_set_error;
+    pub const info = __root.duckdb_aggregate_function_get_extra_info;
+    pub const @"error" = __root.duckdb_aggregate_function_set_error;
+    pub const mode = __root.duckdb_cast_function_get_cast_mode;
+    pub const data = __root.duckdb_scalar_function_get_bind_data;
+    pub const state = __root.duckdb_scalar_function_get_state;
+};
+pub const duckdb_function_info = [*c]struct__duckdb_function_info;
+pub const struct__duckdb_bind_info = extern struct {
+    internal_ptr: ?*anyopaque = null,
+    pub const duckdb_scalar_function_set_bind_data = __root.duckdb_scalar_function_set_bind_data;
+    pub const duckdb_scalar_function_set_bind_data_copy = __root.duckdb_scalar_function_set_bind_data_copy;
+    pub const duckdb_scalar_function_bind_set_error = __root.duckdb_scalar_function_bind_set_error;
+    pub const duckdb_scalar_function_bind_get_extra_info = __root.duckdb_scalar_function_bind_get_extra_info;
+    pub const duckdb_scalar_function_get_client_context = __root.duckdb_scalar_function_get_client_context;
+    pub const duckdb_scalar_function_bind_get_argument_count = __root.duckdb_scalar_function_bind_get_argument_count;
+    pub const duckdb_scalar_function_bind_get_argument = __root.duckdb_scalar_function_bind_get_argument;
+    pub const duckdb_bind_get_extra_info = __root.duckdb_bind_get_extra_info;
+    pub const duckdb_table_function_get_client_context = __root.duckdb_table_function_get_client_context;
+    pub const duckdb_bind_add_result_column = __root.duckdb_bind_add_result_column;
+    pub const duckdb_bind_get_parameter_count = __root.duckdb_bind_get_parameter_count;
+    pub const duckdb_bind_get_parameter = __root.duckdb_bind_get_parameter;
+    pub const duckdb_bind_get_named_parameter = __root.duckdb_bind_get_named_parameter;
+    pub const duckdb_bind_set_bind_data = __root.duckdb_bind_set_bind_data;
+    pub const duckdb_bind_set_cardinality = __root.duckdb_bind_set_cardinality;
+    pub const duckdb_bind_set_error = __root.duckdb_bind_set_error;
+    pub const duckdb_table_function_bind_get_result_column_count = __root.duckdb_table_function_bind_get_result_column_count;
+    pub const duckdb_table_function_bind_get_result_column_name = __root.duckdb_table_function_bind_get_result_column_name;
+    pub const duckdb_table_function_bind_get_result_column_type = __root.duckdb_table_function_bind_get_result_column_type;
+    pub const data = __root.duckdb_scalar_function_set_bind_data;
+    pub const copy = __root.duckdb_scalar_function_set_bind_data_copy;
+    pub const @"error" = __root.duckdb_scalar_function_bind_set_error;
+    pub const info = __root.duckdb_scalar_function_bind_get_extra_info;
+    pub const context = __root.duckdb_scalar_function_get_client_context;
+    pub const count = __root.duckdb_scalar_function_bind_get_argument_count;
+    pub const argument = __root.duckdb_scalar_function_bind_get_argument;
+    pub const column = __root.duckdb_bind_add_result_column;
+    pub const parameter = __root.duckdb_bind_get_parameter;
+    pub const cardinality = __root.duckdb_bind_set_cardinality;
+    pub const name = __root.duckdb_table_function_bind_get_result_column_name;
+    pub const @"type" = __root.duckdb_table_function_bind_get_result_column_type;
+};
+pub const duckdb_bind_info = [*c]struct__duckdb_bind_info;
+pub const struct__duckdb_init_info = extern struct {
+    internal_ptr: ?*anyopaque = null,
+    pub const duckdb_scalar_function_init_set_error = __root.duckdb_scalar_function_init_set_error;
+    pub const duckdb_scalar_function_init_set_state = __root.duckdb_scalar_function_init_set_state;
+    pub const duckdb_scalar_function_init_get_client_context = __root.duckdb_scalar_function_init_get_client_context;
+    pub const duckdb_scalar_function_init_get_bind_data = __root.duckdb_scalar_function_init_get_bind_data;
+    pub const duckdb_scalar_function_init_get_extra_info = __root.duckdb_scalar_function_init_get_extra_info;
+    pub const duckdb_init_get_extra_info = __root.duckdb_init_get_extra_info;
+    pub const duckdb_init_get_bind_data = __root.duckdb_init_get_bind_data;
+    pub const duckdb_init_set_init_data = __root.duckdb_init_set_init_data;
+    pub const duckdb_init_get_column_count = __root.duckdb_init_get_column_count;
+    pub const duckdb_init_get_column_index = __root.duckdb_init_get_column_index;
+    pub const duckdb_init_set_max_threads = __root.duckdb_init_set_max_threads;
+    pub const duckdb_init_set_error = __root.duckdb_init_set_error;
+    pub const @"error" = __root.duckdb_scalar_function_init_set_error;
+    pub const state = __root.duckdb_scalar_function_init_set_state;
+    pub const context = __root.duckdb_scalar_function_init_get_client_context;
+    pub const data = __root.duckdb_scalar_function_init_get_bind_data;
+    pub const info = __root.duckdb_scalar_function_init_get_extra_info;
+    pub const count = __root.duckdb_init_get_column_count;
+    pub const index = __root.duckdb_init_get_column_index;
+    pub const threads = __root.duckdb_init_set_max_threads;
+};
+pub const duckdb_init_info = [*c]struct__duckdb_init_info;
+pub const struct__duckdb_extension_info = extern struct {
+    internal_ptr: ?*anyopaque = null,
+};
+pub const duckdb_extension_info = [*c]struct__duckdb_extension_info;
+pub const sel_t = u32;
+pub const duckdb_delete_callback_t = ?*const fn (data: ?*anyopaque) callconv(.c) void;
+pub const duckdb_copy_callback_t = ?*const fn (data: ?*anyopaque) callconv(.c) ?*anyopaque;
+pub const duckdb_table_function_bind_t = ?*const fn (info: duckdb_bind_info) callconv(.c) void;
+pub const duckdb_table_function_init_t = ?*const fn (info: duckdb_init_info) callconv(.c) void;
+pub const duckdb_table_function_t = ?*const fn (info: duckdb_function_info, output: duckdb_data_chunk) callconv(.c) void;
+pub const duckdb_replacement_callback_t = ?*const fn (info: duckdb_replacement_scan_info, table_name: [*c]const u8, data: ?*anyopaque) callconv(.c) void;
+pub const duckdb_logger_write_log_entry_t = ?*const fn (extra_data: ?*anyopaque, timestamp: [*c]duckdb_timestamp, level: [*c]const u8, log_type: [*c]const u8, log_message: [*c]const u8) callconv(.c) void;
+pub const duckdb_copy_function_sink_t = ?*const fn (info: duckdb_copy_function_sink_info, input: duckdb_data_chunk) callconv(.c) void;
+pub const duckdb_copy_function_finalize_t = ?*const fn (info: duckdb_copy_function_finalize_info) callconv(.c) void;
+pub const duckdb_aggregate_state_size = ?*const fn (info: duckdb_function_info) callconv(.c) idx_t;
+pub const duckdb_aggregate_init_t = ?*const fn (info: duckdb_function_info, state: duckdb_aggregate_state) callconv(.c) void;
+pub const duckdb_aggregate_destroy_t = ?*const fn (states: [*c]duckdb_aggregate_state, count: idx_t) callconv(.c) void;
+pub const duckdb_aggregate_update_t = ?*const fn (info: duckdb_function_info, input: duckdb_data_chunk, states: [*c]duckdb_aggregate_state) callconv(.c) void;
+pub const duckdb_aggregate_combine_t = ?*const fn (info: duckdb_function_info, source: [*c]duckdb_aggregate_state, target: [*c]duckdb_aggregate_state, count: idx_t) callconv(.c) void;
+pub const duckdb_aggregate_finalize_t = ?*const fn (info: duckdb_function_info, source: [*c]duckdb_aggregate_state, result: duckdb_vector, count: idx_t, offset: idx_t) callconv(.c) void;
+pub const duckdb_scalar_function_bind_t = ?*const fn (info: duckdb_bind_info) callconv(.c) void;
+pub const duckdb_scalar_function_init_t = ?*const fn (info: duckdb_init_info) callconv(.c) void;
+pub const duckdb_scalar_function_t = ?*const fn (info: duckdb_function_info, input: duckdb_data_chunk, output: duckdb_vector) callconv(.c) void;
+pub const duckdb_cast_function_t = ?*const fn (info: duckdb_function_info, count: idx_t, input: duckdb_vector, output: duckdb_vector) callconv(.c) bool;
+pub const duckdb_copy_function_bind_t = ?*const fn (info: duckdb_copy_function_bind_info) callconv(.c) void;
+pub const duckdb_copy_function_global_init_t = ?*const fn (info: duckdb_copy_function_global_init_info) callconv(.c) void;
 pub extern fn duckdb_from_date(date: duckdb_date) duckdb_date_struct;
 pub extern fn duckdb_to_date(date: duckdb_date_struct) duckdb_date;
 pub extern fn duckdb_is_finite_date(date: duckdb_date) bool;
@@ -1210,197 +1504,7 @@ pub extern fn duckdb_uhugeint_to_double(val: duckdb_uhugeint) f64;
 pub extern fn duckdb_double_to_uhugeint(val: f64) duckdb_uhugeint;
 pub extern fn duckdb_double_to_decimal(val: f64, width: u8, scale: u8) duckdb_decimal;
 pub extern fn duckdb_decimal_to_double(val: duckdb_decimal) f64;
-pub extern fn duckdb_prepare(connection: duckdb_connection, query: [*c]const u8, out_prepared_statement: [*c]duckdb_prepared_statement) duckdb_state;
-pub extern fn duckdb_destroy_prepare(prepared_statement: [*c]duckdb_prepared_statement) void;
-pub extern fn duckdb_prepare_error(prepared_statement: duckdb_prepared_statement) [*c]const u8;
-pub extern fn duckdb_nparams(prepared_statement: duckdb_prepared_statement) idx_t;
-pub extern fn duckdb_parameter_name(prepared_statement: duckdb_prepared_statement, index: idx_t) [*c]const u8;
-pub extern fn duckdb_param_type(prepared_statement: duckdb_prepared_statement, param_idx: idx_t) duckdb_type;
-pub extern fn duckdb_param_logical_type(prepared_statement: duckdb_prepared_statement, param_idx: idx_t) duckdb_logical_type;
-pub extern fn duckdb_clear_bindings(prepared_statement: duckdb_prepared_statement) duckdb_state;
-pub extern fn duckdb_prepared_statement_type(statement: duckdb_prepared_statement) duckdb_statement_type;
-pub extern fn duckdb_bind_value(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: duckdb_value) duckdb_state;
-pub extern fn duckdb_bind_parameter_index(prepared_statement: duckdb_prepared_statement, param_idx_out: [*c]idx_t, name: [*c]const u8) duckdb_state;
-pub extern fn duckdb_bind_boolean(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: bool) duckdb_state;
-pub extern fn duckdb_bind_int8(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: i8) duckdb_state;
-pub extern fn duckdb_bind_int16(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: i16) duckdb_state;
-pub extern fn duckdb_bind_int32(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: i32) duckdb_state;
-pub extern fn duckdb_bind_int64(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: i64) duckdb_state;
-pub extern fn duckdb_bind_hugeint(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: duckdb_hugeint) duckdb_state;
-pub extern fn duckdb_bind_uhugeint(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: duckdb_uhugeint) duckdb_state;
-pub extern fn duckdb_bind_decimal(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: duckdb_decimal) duckdb_state;
-pub extern fn duckdb_bind_uint8(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: u8) duckdb_state;
-pub extern fn duckdb_bind_uint16(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: u16) duckdb_state;
-pub extern fn duckdb_bind_uint32(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: u32) duckdb_state;
-pub extern fn duckdb_bind_uint64(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: u64) duckdb_state;
-pub extern fn duckdb_bind_float(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: f32) duckdb_state;
-pub extern fn duckdb_bind_double(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: f64) duckdb_state;
-pub extern fn duckdb_bind_date(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: duckdb_date) duckdb_state;
-pub extern fn duckdb_bind_time(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: duckdb_time) duckdb_state;
-pub extern fn duckdb_bind_timestamp(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: duckdb_timestamp) duckdb_state;
-pub extern fn duckdb_bind_timestamp_tz(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: duckdb_timestamp) duckdb_state;
-pub extern fn duckdb_bind_interval(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: duckdb_interval) duckdb_state;
-pub extern fn duckdb_bind_varchar(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: [*c]const u8) duckdb_state;
-pub extern fn duckdb_bind_varchar_length(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: [*c]const u8, length: idx_t) duckdb_state;
-pub extern fn duckdb_bind_blob(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, data: ?*const anyopaque, length: idx_t) duckdb_state;
-pub extern fn duckdb_bind_null(prepared_statement: duckdb_prepared_statement, param_idx: idx_t) duckdb_state;
-pub extern fn duckdb_execute_prepared(prepared_statement: duckdb_prepared_statement, out_result: [*c]duckdb_result) duckdb_state;
-pub extern fn duckdb_execute_prepared_streaming(prepared_statement: duckdb_prepared_statement, out_result: [*c]duckdb_result) duckdb_state;
-pub extern fn duckdb_extract_statements(connection: duckdb_connection, query: [*c]const u8, out_extracted_statements: [*c]duckdb_extracted_statements) idx_t;
-pub extern fn duckdb_prepare_extracted_statement(connection: duckdb_connection, extracted_statements: duckdb_extracted_statements, index: idx_t, out_prepared_statement: [*c]duckdb_prepared_statement) duckdb_state;
-pub extern fn duckdb_extract_statements_error(extracted_statements: duckdb_extracted_statements) [*c]const u8;
-pub extern fn duckdb_destroy_extracted(extracted_statements: [*c]duckdb_extracted_statements) void;
-pub extern fn duckdb_pending_prepared(prepared_statement: duckdb_prepared_statement, out_result: [*c]duckdb_pending_result) duckdb_state;
-pub extern fn duckdb_pending_prepared_streaming(prepared_statement: duckdb_prepared_statement, out_result: [*c]duckdb_pending_result) duckdb_state;
-pub extern fn duckdb_destroy_pending(pending_result: [*c]duckdb_pending_result) void;
-pub extern fn duckdb_pending_error(pending_result: duckdb_pending_result) [*c]const u8;
-pub extern fn duckdb_pending_execute_task(pending_result: duckdb_pending_result) duckdb_pending_state;
-pub extern fn duckdb_pending_execute_check_state(pending_result: duckdb_pending_result) duckdb_pending_state;
-pub extern fn duckdb_execute_pending(pending_result: duckdb_pending_result, out_result: [*c]duckdb_result) duckdb_state;
-pub extern fn duckdb_pending_execution_is_finished(pending_state: duckdb_pending_state) bool;
-pub extern fn duckdb_destroy_value(value: [*c]duckdb_value) void;
-pub extern fn duckdb_create_varchar(text: [*c]const u8) duckdb_value;
-pub extern fn duckdb_create_varchar_length(text: [*c]const u8, length: idx_t) duckdb_value;
-pub extern fn duckdb_create_bool(input: bool) duckdb_value;
-pub extern fn duckdb_create_int8(input: i8) duckdb_value;
-pub extern fn duckdb_create_uint8(input: u8) duckdb_value;
-pub extern fn duckdb_create_int16(input: i16) duckdb_value;
-pub extern fn duckdb_create_uint16(input: u16) duckdb_value;
-pub extern fn duckdb_create_int32(input: i32) duckdb_value;
-pub extern fn duckdb_create_uint32(input: u32) duckdb_value;
-pub extern fn duckdb_create_uint64(input: u64) duckdb_value;
-pub extern fn duckdb_create_int64(val: i64) duckdb_value;
-pub extern fn duckdb_create_hugeint(input: duckdb_hugeint) duckdb_value;
-pub extern fn duckdb_create_uhugeint(input: duckdb_uhugeint) duckdb_value;
-pub extern fn duckdb_create_varint(input: duckdb_varint) duckdb_value;
-pub extern fn duckdb_create_decimal(input: duckdb_decimal) duckdb_value;
-pub extern fn duckdb_create_float(input: f32) duckdb_value;
-pub extern fn duckdb_create_double(input: f64) duckdb_value;
-pub extern fn duckdb_create_date(input: duckdb_date) duckdb_value;
-pub extern fn duckdb_create_time(input: duckdb_time) duckdb_value;
-pub extern fn duckdb_create_time_tz_value(value: duckdb_time_tz) duckdb_value;
-pub extern fn duckdb_create_timestamp(input: duckdb_timestamp) duckdb_value;
-pub extern fn duckdb_create_timestamp_tz(input: duckdb_timestamp) duckdb_value;
-pub extern fn duckdb_create_timestamp_s(input: duckdb_timestamp_s) duckdb_value;
-pub extern fn duckdb_create_timestamp_ms(input: duckdb_timestamp_ms) duckdb_value;
-pub extern fn duckdb_create_timestamp_ns(input: duckdb_timestamp_ns) duckdb_value;
-pub extern fn duckdb_create_interval(input: duckdb_interval) duckdb_value;
-pub extern fn duckdb_create_blob(data: [*c]const u8, length: idx_t) duckdb_value;
-pub extern fn duckdb_create_bit(input: duckdb_bit) duckdb_value;
-pub extern fn duckdb_create_uuid(input: duckdb_uhugeint) duckdb_value;
-pub extern fn duckdb_get_bool(val: duckdb_value) bool;
-pub extern fn duckdb_get_int8(val: duckdb_value) i8;
-pub extern fn duckdb_get_uint8(val: duckdb_value) u8;
-pub extern fn duckdb_get_int16(val: duckdb_value) i16;
-pub extern fn duckdb_get_uint16(val: duckdb_value) u16;
-pub extern fn duckdb_get_int32(val: duckdb_value) i32;
-pub extern fn duckdb_get_uint32(val: duckdb_value) u32;
-pub extern fn duckdb_get_int64(val: duckdb_value) i64;
-pub extern fn duckdb_get_uint64(val: duckdb_value) u64;
-pub extern fn duckdb_get_hugeint(val: duckdb_value) duckdb_hugeint;
-pub extern fn duckdb_get_uhugeint(val: duckdb_value) duckdb_uhugeint;
-pub extern fn duckdb_get_varint(val: duckdb_value) duckdb_varint;
-pub extern fn duckdb_get_decimal(val: duckdb_value) duckdb_decimal;
-pub extern fn duckdb_get_float(val: duckdb_value) f32;
-pub extern fn duckdb_get_double(val: duckdb_value) f64;
-pub extern fn duckdb_get_date(val: duckdb_value) duckdb_date;
-pub extern fn duckdb_get_time(val: duckdb_value) duckdb_time;
-pub extern fn duckdb_get_time_tz(val: duckdb_value) duckdb_time_tz;
-pub extern fn duckdb_get_timestamp(val: duckdb_value) duckdb_timestamp;
-pub extern fn duckdb_get_timestamp_tz(val: duckdb_value) duckdb_timestamp;
-pub extern fn duckdb_get_timestamp_s(val: duckdb_value) duckdb_timestamp_s;
-pub extern fn duckdb_get_timestamp_ms(val: duckdb_value) duckdb_timestamp_ms;
-pub extern fn duckdb_get_timestamp_ns(val: duckdb_value) duckdb_timestamp_ns;
-pub extern fn duckdb_get_interval(val: duckdb_value) duckdb_interval;
-pub extern fn duckdb_get_value_type(val: duckdb_value) duckdb_logical_type;
-pub extern fn duckdb_get_blob(val: duckdb_value) duckdb_blob;
-pub extern fn duckdb_get_bit(val: duckdb_value) duckdb_bit;
-pub extern fn duckdb_get_uuid(val: duckdb_value) duckdb_uhugeint;
-pub extern fn duckdb_get_varchar(value: duckdb_value) [*c]u8;
-pub extern fn duckdb_create_struct_value(@"type": duckdb_logical_type, values: [*c]duckdb_value) duckdb_value;
-pub extern fn duckdb_create_list_value(@"type": duckdb_logical_type, values: [*c]duckdb_value, value_count: idx_t) duckdb_value;
-pub extern fn duckdb_create_array_value(@"type": duckdb_logical_type, values: [*c]duckdb_value, value_count: idx_t) duckdb_value;
-pub extern fn duckdb_get_map_size(value: duckdb_value) idx_t;
-pub extern fn duckdb_get_map_key(value: duckdb_value, index: idx_t) duckdb_value;
-pub extern fn duckdb_get_map_value(value: duckdb_value, index: idx_t) duckdb_value;
-pub extern fn duckdb_is_null_value(value: duckdb_value) bool;
-pub extern fn duckdb_create_null_value(...) duckdb_value;
-pub extern fn duckdb_get_list_size(value: duckdb_value) idx_t;
-pub extern fn duckdb_get_list_child(value: duckdb_value, index: idx_t) duckdb_value;
-pub extern fn duckdb_create_enum_value(@"type": duckdb_logical_type, value: u64) duckdb_value;
-pub extern fn duckdb_get_enum_value(value: duckdb_value) u64;
-pub extern fn duckdb_get_struct_child(value: duckdb_value, index: idx_t) duckdb_value;
-pub extern fn duckdb_create_logical_type(@"type": duckdb_type) duckdb_logical_type;
-pub extern fn duckdb_logical_type_get_alias(@"type": duckdb_logical_type) [*c]u8;
-pub extern fn duckdb_logical_type_set_alias(@"type": duckdb_logical_type, alias: [*c]const u8) void;
-pub extern fn duckdb_create_list_type(@"type": duckdb_logical_type) duckdb_logical_type;
-pub extern fn duckdb_create_array_type(@"type": duckdb_logical_type, array_size: idx_t) duckdb_logical_type;
-pub extern fn duckdb_create_map_type(key_type: duckdb_logical_type, value_type: duckdb_logical_type) duckdb_logical_type;
-pub extern fn duckdb_create_union_type(member_types: [*c]duckdb_logical_type, member_names: [*c][*c]const u8, member_count: idx_t) duckdb_logical_type;
-pub extern fn duckdb_create_struct_type(member_types: [*c]duckdb_logical_type, member_names: [*c][*c]const u8, member_count: idx_t) duckdb_logical_type;
-pub extern fn duckdb_create_enum_type(member_names: [*c][*c]const u8, member_count: idx_t) duckdb_logical_type;
-pub extern fn duckdb_create_decimal_type(width: u8, scale: u8) duckdb_logical_type;
-pub extern fn duckdb_get_type_id(@"type": duckdb_logical_type) duckdb_type;
-pub extern fn duckdb_decimal_width(@"type": duckdb_logical_type) u8;
-pub extern fn duckdb_decimal_scale(@"type": duckdb_logical_type) u8;
-pub extern fn duckdb_decimal_internal_type(@"type": duckdb_logical_type) duckdb_type;
-pub extern fn duckdb_enum_internal_type(@"type": duckdb_logical_type) duckdb_type;
-pub extern fn duckdb_enum_dictionary_size(@"type": duckdb_logical_type) u32;
-pub extern fn duckdb_enum_dictionary_value(@"type": duckdb_logical_type, index: idx_t) [*c]u8;
-pub extern fn duckdb_list_type_child_type(@"type": duckdb_logical_type) duckdb_logical_type;
-pub extern fn duckdb_array_type_child_type(@"type": duckdb_logical_type) duckdb_logical_type;
-pub extern fn duckdb_array_type_array_size(@"type": duckdb_logical_type) idx_t;
-pub extern fn duckdb_map_type_key_type(@"type": duckdb_logical_type) duckdb_logical_type;
-pub extern fn duckdb_map_type_value_type(@"type": duckdb_logical_type) duckdb_logical_type;
-pub extern fn duckdb_struct_type_child_count(@"type": duckdb_logical_type) idx_t;
-pub extern fn duckdb_struct_type_child_name(@"type": duckdb_logical_type, index: idx_t) [*c]u8;
-pub extern fn duckdb_struct_type_child_type(@"type": duckdb_logical_type, index: idx_t) duckdb_logical_type;
-pub extern fn duckdb_union_type_member_count(@"type": duckdb_logical_type) idx_t;
-pub extern fn duckdb_union_type_member_name(@"type": duckdb_logical_type, index: idx_t) [*c]u8;
-pub extern fn duckdb_union_type_member_type(@"type": duckdb_logical_type, index: idx_t) duckdb_logical_type;
-pub extern fn duckdb_destroy_logical_type(@"type": [*c]duckdb_logical_type) void;
-pub extern fn duckdb_register_logical_type(con: duckdb_connection, @"type": duckdb_logical_type, info: duckdb_create_type_info) duckdb_state;
-pub extern fn duckdb_create_data_chunk(types: [*c]duckdb_logical_type, column_count: idx_t) duckdb_data_chunk;
-pub extern fn duckdb_destroy_data_chunk(chunk: [*c]duckdb_data_chunk) void;
-pub extern fn duckdb_data_chunk_reset(chunk: duckdb_data_chunk) void;
-pub extern fn duckdb_data_chunk_get_column_count(chunk: duckdb_data_chunk) idx_t;
-pub extern fn duckdb_data_chunk_get_vector(chunk: duckdb_data_chunk, col_idx: idx_t) duckdb_vector;
-pub extern fn duckdb_data_chunk_get_size(chunk: duckdb_data_chunk) idx_t;
-pub extern fn duckdb_data_chunk_set_size(chunk: duckdb_data_chunk, size: idx_t) void;
-pub extern fn duckdb_vector_get_column_type(vector: duckdb_vector) duckdb_logical_type;
-pub extern fn duckdb_vector_get_data(vector: duckdb_vector) ?*anyopaque;
-pub extern fn duckdb_vector_get_validity(vector: duckdb_vector) [*c]u64;
-pub extern fn duckdb_vector_ensure_validity_writable(vector: duckdb_vector) void;
-pub extern fn duckdb_vector_assign_string_element(vector: duckdb_vector, index: idx_t, str: [*c]const u8) void;
-pub extern fn duckdb_vector_assign_string_element_len(vector: duckdb_vector, index: idx_t, str: [*c]const u8, str_len: idx_t) void;
-pub extern fn duckdb_list_vector_get_child(vector: duckdb_vector) duckdb_vector;
-pub extern fn duckdb_list_vector_get_size(vector: duckdb_vector) idx_t;
-pub extern fn duckdb_list_vector_set_size(vector: duckdb_vector, size: idx_t) duckdb_state;
-pub extern fn duckdb_list_vector_reserve(vector: duckdb_vector, required_capacity: idx_t) duckdb_state;
-pub extern fn duckdb_struct_vector_get_child(vector: duckdb_vector, index: idx_t) duckdb_vector;
-pub extern fn duckdb_array_vector_get_child(vector: duckdb_vector) duckdb_vector;
-pub extern fn duckdb_validity_row_is_valid(validity: [*c]u64, row: idx_t) bool;
-pub extern fn duckdb_validity_set_row_validity(validity: [*c]u64, row: idx_t, valid: bool) void;
-pub extern fn duckdb_validity_set_row_invalid(validity: [*c]u64, row: idx_t) void;
-pub extern fn duckdb_validity_set_row_valid(validity: [*c]u64, row: idx_t) void;
-pub extern fn duckdb_create_scalar_function(...) duckdb_scalar_function;
-pub extern fn duckdb_destroy_scalar_function(scalar_function: [*c]duckdb_scalar_function) void;
-pub extern fn duckdb_scalar_function_set_name(scalar_function: duckdb_scalar_function, name: [*c]const u8) void;
-pub extern fn duckdb_scalar_function_set_varargs(scalar_function: duckdb_scalar_function, @"type": duckdb_logical_type) void;
-pub extern fn duckdb_scalar_function_set_special_handling(scalar_function: duckdb_scalar_function) void;
-pub extern fn duckdb_scalar_function_set_volatile(scalar_function: duckdb_scalar_function) void;
-pub extern fn duckdb_scalar_function_add_parameter(scalar_function: duckdb_scalar_function, @"type": duckdb_logical_type) void;
-pub extern fn duckdb_scalar_function_set_return_type(scalar_function: duckdb_scalar_function, @"type": duckdb_logical_type) void;
-pub extern fn duckdb_scalar_function_set_extra_info(scalar_function: duckdb_scalar_function, extra_info: ?*anyopaque, destroy: duckdb_delete_callback_t) void;
-pub extern fn duckdb_scalar_function_set_function(scalar_function: duckdb_scalar_function, function: duckdb_scalar_function_t) void;
-pub extern fn duckdb_register_scalar_function(con: duckdb_connection, scalar_function: duckdb_scalar_function) duckdb_state;
-pub extern fn duckdb_scalar_function_get_extra_info(info: duckdb_function_info) ?*anyopaque;
-pub extern fn duckdb_scalar_function_set_error(info: duckdb_function_info, @"error": [*c]const u8) void;
-pub extern fn duckdb_create_scalar_function_set(name: [*c]const u8) duckdb_scalar_function_set;
-pub extern fn duckdb_destroy_scalar_function_set(scalar_function_set: [*c]duckdb_scalar_function_set) void;
-pub extern fn duckdb_add_scalar_function_to_set(set: duckdb_scalar_function_set, function: duckdb_scalar_function) duckdb_state;
-pub extern fn duckdb_register_scalar_function_set(con: duckdb_connection, set: duckdb_scalar_function_set) duckdb_state;
-pub extern fn duckdb_create_aggregate_function(...) duckdb_aggregate_function;
+pub extern fn duckdb_create_aggregate_function() duckdb_aggregate_function;
 pub extern fn duckdb_destroy_aggregate_function(aggregate_function: [*c]duckdb_aggregate_function) void;
 pub extern fn duckdb_aggregate_function_set_name(aggregate_function: duckdb_aggregate_function, name: [*c]const u8) void;
 pub extern fn duckdb_aggregate_function_add_parameter(aggregate_function: duckdb_aggregate_function, @"type": duckdb_logical_type) void;
@@ -1416,53 +1520,14 @@ pub extern fn duckdb_create_aggregate_function_set(name: [*c]const u8) duckdb_ag
 pub extern fn duckdb_destroy_aggregate_function_set(aggregate_function_set: [*c]duckdb_aggregate_function_set) void;
 pub extern fn duckdb_add_aggregate_function_to_set(set: duckdb_aggregate_function_set, function: duckdb_aggregate_function) duckdb_state;
 pub extern fn duckdb_register_aggregate_function_set(con: duckdb_connection, set: duckdb_aggregate_function_set) duckdb_state;
-pub extern fn duckdb_create_table_function(...) duckdb_table_function;
-pub extern fn duckdb_destroy_table_function(table_function: [*c]duckdb_table_function) void;
-pub extern fn duckdb_table_function_set_name(table_function: duckdb_table_function, name: [*c]const u8) void;
-pub extern fn duckdb_table_function_add_parameter(table_function: duckdb_table_function, @"type": duckdb_logical_type) void;
-pub extern fn duckdb_table_function_add_named_parameter(table_function: duckdb_table_function, name: [*c]const u8, @"type": duckdb_logical_type) void;
-pub extern fn duckdb_table_function_set_extra_info(table_function: duckdb_table_function, extra_info: ?*anyopaque, destroy: duckdb_delete_callback_t) void;
-pub extern fn duckdb_table_function_set_bind(table_function: duckdb_table_function, bind: duckdb_table_function_bind_t) void;
-pub extern fn duckdb_table_function_set_init(table_function: duckdb_table_function, init: duckdb_table_function_init_t) void;
-pub extern fn duckdb_table_function_set_local_init(table_function: duckdb_table_function, init: duckdb_table_function_init_t) void;
-pub extern fn duckdb_table_function_set_function(table_function: duckdb_table_function, function: duckdb_table_function_t) void;
-pub extern fn duckdb_table_function_supports_projection_pushdown(table_function: duckdb_table_function, pushdown: bool) void;
-pub extern fn duckdb_register_table_function(con: duckdb_connection, function: duckdb_table_function) duckdb_state;
-pub extern fn duckdb_bind_get_extra_info(info: duckdb_bind_info) ?*anyopaque;
-pub extern fn duckdb_bind_add_result_column(info: duckdb_bind_info, name: [*c]const u8, @"type": duckdb_logical_type) void;
-pub extern fn duckdb_bind_get_parameter_count(info: duckdb_bind_info) idx_t;
-pub extern fn duckdb_bind_get_parameter(info: duckdb_bind_info, index: idx_t) duckdb_value;
-pub extern fn duckdb_bind_get_named_parameter(info: duckdb_bind_info, name: [*c]const u8) duckdb_value;
-pub extern fn duckdb_bind_set_bind_data(info: duckdb_bind_info, bind_data: ?*anyopaque, destroy: duckdb_delete_callback_t) void;
-pub extern fn duckdb_bind_set_cardinality(info: duckdb_bind_info, cardinality: idx_t, is_exact: bool) void;
-pub extern fn duckdb_bind_set_error(info: duckdb_bind_info, @"error": [*c]const u8) void;
-pub extern fn duckdb_init_get_extra_info(info: duckdb_init_info) ?*anyopaque;
-pub extern fn duckdb_init_get_bind_data(info: duckdb_init_info) ?*anyopaque;
-pub extern fn duckdb_init_set_init_data(info: duckdb_init_info, init_data: ?*anyopaque, destroy: duckdb_delete_callback_t) void;
-pub extern fn duckdb_init_get_column_count(info: duckdb_init_info) idx_t;
-pub extern fn duckdb_init_get_column_index(info: duckdb_init_info, column_index: idx_t) idx_t;
-pub extern fn duckdb_init_set_max_threads(info: duckdb_init_info, max_threads: idx_t) void;
-pub extern fn duckdb_init_set_error(info: duckdb_init_info, @"error": [*c]const u8) void;
-pub extern fn duckdb_function_get_extra_info(info: duckdb_function_info) ?*anyopaque;
-pub extern fn duckdb_function_get_bind_data(info: duckdb_function_info) ?*anyopaque;
-pub extern fn duckdb_function_get_init_data(info: duckdb_function_info) ?*anyopaque;
-pub extern fn duckdb_function_get_local_init_data(info: duckdb_function_info) ?*anyopaque;
-pub extern fn duckdb_function_set_error(info: duckdb_function_info, @"error": [*c]const u8) void;
-pub extern fn duckdb_add_replacement_scan(db: duckdb_database, replacement: duckdb_replacement_callback_t, extra_data: ?*anyopaque, delete_callback: duckdb_delete_callback_t) void;
-pub extern fn duckdb_replacement_scan_set_function_name(info: duckdb_replacement_scan_info, function_name: [*c]const u8) void;
-pub extern fn duckdb_replacement_scan_add_parameter(info: duckdb_replacement_scan_info, parameter: duckdb_value) void;
-pub extern fn duckdb_replacement_scan_set_error(info: duckdb_replacement_scan_info, @"error": [*c]const u8) void;
-pub extern fn duckdb_get_profiling_info(connection: duckdb_connection) duckdb_profiling_info;
-pub extern fn duckdb_profiling_info_get_value(info: duckdb_profiling_info, key: [*c]const u8) duckdb_value;
-pub extern fn duckdb_profiling_info_get_metrics(info: duckdb_profiling_info) duckdb_value;
-pub extern fn duckdb_profiling_info_get_child_count(info: duckdb_profiling_info) idx_t;
-pub extern fn duckdb_profiling_info_get_child(info: duckdb_profiling_info, index: idx_t) duckdb_profiling_info;
 pub extern fn duckdb_appender_create(connection: duckdb_connection, schema: [*c]const u8, table: [*c]const u8, out_appender: [*c]duckdb_appender) duckdb_state;
 pub extern fn duckdb_appender_create_ext(connection: duckdb_connection, catalog: [*c]const u8, schema: [*c]const u8, table: [*c]const u8, out_appender: [*c]duckdb_appender) duckdb_state;
+pub extern fn duckdb_appender_create_query(connection: duckdb_connection, query: [*c]const u8, column_count: idx_t, types: [*c]duckdb_logical_type, table_name: [*c]const u8, column_names: [*c][*c]const u8, out_appender: [*c]duckdb_appender) duckdb_state;
 pub extern fn duckdb_appender_column_count(appender: duckdb_appender) idx_t;
 pub extern fn duckdb_appender_column_type(appender: duckdb_appender, col_idx: idx_t) duckdb_logical_type;
-pub extern fn duckdb_appender_error(appender: duckdb_appender) [*c]const u8;
+pub extern fn duckdb_appender_error_data(appender: duckdb_appender) duckdb_error_data;
 pub extern fn duckdb_appender_flush(appender: duckdb_appender) duckdb_state;
+pub extern fn duckdb_appender_clear(appender: duckdb_appender) duckdb_state;
 pub extern fn duckdb_appender_close(appender: duckdb_appender) duckdb_state;
 pub extern fn duckdb_appender_destroy(appender: [*c]duckdb_appender) duckdb_state;
 pub extern fn duckdb_appender_add_column(appender: duckdb_appender, name: [*c]const u8) duckdb_state;
@@ -1494,12 +1559,12 @@ pub extern fn duckdb_append_blob(appender: duckdb_appender, data: ?*const anyopa
 pub extern fn duckdb_append_null(appender: duckdb_appender) duckdb_state;
 pub extern fn duckdb_append_value(appender: duckdb_appender, value: duckdb_value) duckdb_state;
 pub extern fn duckdb_append_data_chunk(appender: duckdb_appender, chunk: duckdb_data_chunk) duckdb_state;
-pub extern fn duckdb_table_description_create(connection: duckdb_connection, schema: [*c]const u8, table: [*c]const u8, out: [*c]duckdb_table_description) duckdb_state;
-pub extern fn duckdb_table_description_create_ext(connection: duckdb_connection, catalog: [*c]const u8, schema: [*c]const u8, table: [*c]const u8, out: [*c]duckdb_table_description) duckdb_state;
-pub extern fn duckdb_table_description_destroy(table_description: [*c]duckdb_table_description) void;
-pub extern fn duckdb_table_description_error(table_description: duckdb_table_description) [*c]const u8;
-pub extern fn duckdb_column_has_default(table_description: duckdb_table_description, index: idx_t, out: [*c]bool) duckdb_state;
-pub extern fn duckdb_table_description_get_column_name(table_description: duckdb_table_description, index: idx_t) [*c]u8;
+pub extern fn duckdb_appender_error(appender: duckdb_appender) [*c]const u8;
+pub extern fn duckdb_to_arrow_schema(arrow_options: duckdb_arrow_options, types: [*c]duckdb_logical_type, names: [*c][*c]const u8, column_count: idx_t, out_schema: ?*struct_ArrowSchema) duckdb_error_data;
+pub extern fn duckdb_data_chunk_to_arrow(arrow_options: duckdb_arrow_options, chunk: duckdb_data_chunk, out_arrow_array: ?*struct_ArrowArray) duckdb_error_data;
+pub extern fn duckdb_schema_from_arrow(connection: duckdb_connection, schema: ?*struct_ArrowSchema, out_types: [*c]duckdb_arrow_converted_schema) duckdb_error_data;
+pub extern fn duckdb_data_chunk_from_arrow(connection: duckdb_connection, arrow_array: ?*struct_ArrowArray, converted_schema: duckdb_arrow_converted_schema, out_chunk: [*c]duckdb_data_chunk) duckdb_error_data;
+pub extern fn duckdb_destroy_arrow_converted_schema(arrow_converted_schema: [*c]duckdb_arrow_converted_schema) void;
 pub extern fn duckdb_query_arrow(connection: duckdb_connection, query: [*c]const u8, out_result: [*c]duckdb_arrow) duckdb_state;
 pub extern fn duckdb_query_arrow_schema(result: duckdb_arrow, out_schema: [*c]duckdb_arrow_schema) duckdb_state;
 pub extern fn duckdb_prepared_arrow_schema(prepared: duckdb_prepared_statement, out_schema: [*c]duckdb_arrow_schema) duckdb_state;
@@ -1514,17 +1579,7 @@ pub extern fn duckdb_destroy_arrow_stream(stream_p: [*c]duckdb_arrow_stream) voi
 pub extern fn duckdb_execute_prepared_arrow(prepared_statement: duckdb_prepared_statement, out_result: [*c]duckdb_arrow) duckdb_state;
 pub extern fn duckdb_arrow_scan(connection: duckdb_connection, table_name: [*c]const u8, arrow: duckdb_arrow_stream) duckdb_state;
 pub extern fn duckdb_arrow_array_scan(connection: duckdb_connection, table_name: [*c]const u8, arrow_schema: duckdb_arrow_schema, arrow_array: duckdb_arrow_array, out_stream: [*c]duckdb_arrow_stream) duckdb_state;
-pub extern fn duckdb_execute_tasks(database: duckdb_database, max_tasks: idx_t) void;
-pub extern fn duckdb_create_task_state(database: duckdb_database) duckdb_task_state;
-pub extern fn duckdb_execute_tasks_state(state: duckdb_task_state) void;
-pub extern fn duckdb_execute_n_tasks_state(state: duckdb_task_state, max_tasks: idx_t) idx_t;
-pub extern fn duckdb_finish_execution(state: duckdb_task_state) void;
-pub extern fn duckdb_task_state_is_finished(state: duckdb_task_state) bool;
-pub extern fn duckdb_destroy_task_state(state: duckdb_task_state) void;
-pub extern fn duckdb_execution_is_finished(con: duckdb_connection) bool;
-pub extern fn duckdb_stream_fetch_chunk(result: duckdb_result) duckdb_data_chunk;
-pub extern fn duckdb_fetch_chunk(result: duckdb_result) duckdb_data_chunk;
-pub extern fn duckdb_create_cast_function(...) duckdb_cast_function;
+pub extern fn duckdb_create_cast_function() duckdb_cast_function;
 pub extern fn duckdb_cast_function_set_source_type(cast_function: duckdb_cast_function, source_type: duckdb_logical_type) void;
 pub extern fn duckdb_cast_function_set_target_type(cast_function: duckdb_cast_function, target_type: duckdb_logical_type) void;
 pub extern fn duckdb_cast_function_set_implicit_cast_cost(cast_function: duckdb_cast_function, cost: i64) void;
@@ -1536,6 +1591,451 @@ pub extern fn duckdb_cast_function_set_error(info: duckdb_function_info, @"error
 pub extern fn duckdb_cast_function_set_row_error(info: duckdb_function_info, @"error": [*c]const u8, row: idx_t, output: duckdb_vector) void;
 pub extern fn duckdb_register_cast_function(con: duckdb_connection, cast_function: duckdb_cast_function) duckdb_state;
 pub extern fn duckdb_destroy_cast_function(cast_function: [*c]duckdb_cast_function) void;
+pub extern fn duckdb_client_context_get_catalog(context: duckdb_client_context, catalog_name: [*c]const u8) duckdb_catalog;
+pub extern fn duckdb_catalog_get_type_name(catalog: duckdb_catalog) [*c]const u8;
+pub extern fn duckdb_catalog_get_entry(catalog: duckdb_catalog, context: duckdb_client_context, entry_type: duckdb_catalog_entry_type, schema_name: [*c]const u8, entry_name: [*c]const u8) duckdb_catalog_entry;
+pub extern fn duckdb_destroy_catalog(catalog: [*c]duckdb_catalog) void;
+pub extern fn duckdb_catalog_entry_get_type(entry: duckdb_catalog_entry) duckdb_catalog_entry_type;
+pub extern fn duckdb_catalog_entry_get_name(entry: duckdb_catalog_entry) [*c]const u8;
+pub extern fn duckdb_destroy_catalog_entry(entry: [*c]duckdb_catalog_entry) void;
+pub extern fn duckdb_create_config_option() duckdb_config_option;
+pub extern fn duckdb_destroy_config_option(option: [*c]duckdb_config_option) void;
+pub extern fn duckdb_config_option_set_name(option: duckdb_config_option, name: [*c]const u8) void;
+pub extern fn duckdb_config_option_set_type(option: duckdb_config_option, @"type": duckdb_logical_type) void;
+pub extern fn duckdb_config_option_set_default_value(option: duckdb_config_option, default_value: duckdb_value) void;
+pub extern fn duckdb_config_option_set_default_scope(option: duckdb_config_option, default_scope: duckdb_config_option_scope) void;
+pub extern fn duckdb_config_option_set_description(option: duckdb_config_option, description: [*c]const u8) void;
+pub extern fn duckdb_register_config_option(connection: duckdb_connection, option: duckdb_config_option) duckdb_state;
+pub extern fn duckdb_client_context_get_config_option(context: duckdb_client_context, name: [*c]const u8, out_scope: [*c]duckdb_config_option_scope) duckdb_value;
+pub extern fn duckdb_get_profiling_info(connection: duckdb_connection) duckdb_profiling_info;
+pub extern fn duckdb_profiling_info_get_value(info: duckdb_profiling_info, key: [*c]const u8) duckdb_value;
+pub extern fn duckdb_profiling_info_get_metrics(info: duckdb_profiling_info) duckdb_value;
+pub extern fn duckdb_profiling_info_get_child_count(info: duckdb_profiling_info) idx_t;
+pub extern fn duckdb_profiling_info_get_child(info: duckdb_profiling_info, index: idx_t) duckdb_profiling_info;
+pub extern fn duckdb_connect(database: duckdb_database, out_connection: [*c]duckdb_connection) duckdb_state;
+pub extern fn duckdb_interrupt(connection: duckdb_connection) void;
+pub extern fn duckdb_query_progress(connection: duckdb_connection) duckdb_query_progress_type;
+pub extern fn duckdb_disconnect(connection: [*c]duckdb_connection) void;
+pub extern fn duckdb_connection_get_client_context(connection: duckdb_connection, out_context: [*c]duckdb_client_context) void;
+pub extern fn duckdb_connection_get_arrow_options(connection: duckdb_connection, out_arrow_options: [*c]duckdb_arrow_options) void;
+pub extern fn duckdb_client_context_get_connection_id(context: duckdb_client_context) idx_t;
+pub extern fn duckdb_destroy_client_context(context: [*c]duckdb_client_context) void;
+pub extern fn duckdb_destroy_arrow_options(arrow_options: [*c]duckdb_arrow_options) void;
+pub extern fn duckdb_get_table_names(connection: duckdb_connection, query: [*c]const u8, qualified: bool) duckdb_value;
+pub extern fn duckdb_create_copy_function() duckdb_copy_function;
+pub extern fn duckdb_copy_function_set_name(copy_function: duckdb_copy_function, name: [*c]const u8) void;
+pub extern fn duckdb_copy_function_set_extra_info(copy_function: duckdb_copy_function, extra_info: ?*anyopaque, destructor: duckdb_delete_callback_t) void;
+pub extern fn duckdb_register_copy_function(connection: duckdb_connection, copy_function: duckdb_copy_function) duckdb_state;
+pub extern fn duckdb_destroy_copy_function(copy_function: [*c]duckdb_copy_function) void;
+pub extern fn duckdb_copy_function_set_bind(copy_function: duckdb_copy_function, bind: duckdb_copy_function_bind_t) void;
+pub extern fn duckdb_copy_function_bind_set_error(info: duckdb_copy_function_bind_info, @"error": [*c]const u8) void;
+pub extern fn duckdb_copy_function_bind_get_extra_info(info: duckdb_copy_function_bind_info) ?*anyopaque;
+pub extern fn duckdb_copy_function_bind_get_client_context(info: duckdb_copy_function_bind_info) duckdb_client_context;
+pub extern fn duckdb_copy_function_bind_get_column_count(info: duckdb_copy_function_bind_info) idx_t;
+pub extern fn duckdb_copy_function_bind_get_column_type(info: duckdb_copy_function_bind_info, col_idx: idx_t) duckdb_logical_type;
+pub extern fn duckdb_copy_function_bind_get_options(info: duckdb_copy_function_bind_info) duckdb_value;
+pub extern fn duckdb_copy_function_bind_set_bind_data(info: duckdb_copy_function_bind_info, bind_data: ?*anyopaque, destructor: duckdb_delete_callback_t) void;
+pub extern fn duckdb_copy_function_set_global_init(copy_function: duckdb_copy_function, init: duckdb_copy_function_global_init_t) void;
+pub extern fn duckdb_copy_function_global_init_set_error(info: duckdb_copy_function_global_init_info, @"error": [*c]const u8) void;
+pub extern fn duckdb_copy_function_global_init_get_extra_info(info: duckdb_copy_function_global_init_info) ?*anyopaque;
+pub extern fn duckdb_copy_function_global_init_get_client_context(info: duckdb_copy_function_global_init_info) duckdb_client_context;
+pub extern fn duckdb_copy_function_global_init_get_bind_data(info: duckdb_copy_function_global_init_info) ?*anyopaque;
+pub extern fn duckdb_copy_function_global_init_get_file_path(info: duckdb_copy_function_global_init_info) [*c]const u8;
+pub extern fn duckdb_copy_function_global_init_set_global_state(info: duckdb_copy_function_global_init_info, global_state: ?*anyopaque, destructor: duckdb_delete_callback_t) void;
+pub extern fn duckdb_copy_function_set_sink(copy_function: duckdb_copy_function, function: duckdb_copy_function_sink_t) void;
+pub extern fn duckdb_copy_function_sink_set_error(info: duckdb_copy_function_sink_info, @"error": [*c]const u8) void;
+pub extern fn duckdb_copy_function_sink_get_extra_info(info: duckdb_copy_function_sink_info) ?*anyopaque;
+pub extern fn duckdb_copy_function_sink_get_client_context(info: duckdb_copy_function_sink_info) duckdb_client_context;
+pub extern fn duckdb_copy_function_sink_get_bind_data(info: duckdb_copy_function_sink_info) ?*anyopaque;
+pub extern fn duckdb_copy_function_sink_get_global_state(info: duckdb_copy_function_sink_info) ?*anyopaque;
+pub extern fn duckdb_copy_function_set_finalize(copy_function: duckdb_copy_function, finalize: duckdb_copy_function_finalize_t) void;
+pub extern fn duckdb_copy_function_finalize_set_error(info: duckdb_copy_function_finalize_info, @"error": [*c]const u8) void;
+pub extern fn duckdb_copy_function_finalize_get_extra_info(info: duckdb_copy_function_finalize_info) ?*anyopaque;
+pub extern fn duckdb_copy_function_finalize_get_client_context(info: duckdb_copy_function_finalize_info) duckdb_client_context;
+pub extern fn duckdb_copy_function_finalize_get_bind_data(info: duckdb_copy_function_finalize_info) ?*anyopaque;
+pub extern fn duckdb_copy_function_finalize_get_global_state(info: duckdb_copy_function_finalize_info) ?*anyopaque;
+pub extern fn duckdb_copy_function_set_copy_from_function(copy_function: duckdb_copy_function, table_function: duckdb_table_function) void;
+pub extern fn duckdb_create_data_chunk(types: [*c]duckdb_logical_type, column_count: idx_t) duckdb_data_chunk;
+pub extern fn duckdb_destroy_data_chunk(chunk: [*c]duckdb_data_chunk) void;
+pub extern fn duckdb_data_chunk_reset(chunk: duckdb_data_chunk) void;
+pub extern fn duckdb_data_chunk_get_column_count(chunk: duckdb_data_chunk) idx_t;
+pub extern fn duckdb_data_chunk_get_vector(chunk: duckdb_data_chunk, col_idx: idx_t) duckdb_vector;
+pub extern fn duckdb_data_chunk_get_size(chunk: duckdb_data_chunk) idx_t;
+pub extern fn duckdb_data_chunk_set_size(chunk: duckdb_data_chunk, size: idx_t) void;
+pub extern fn duckdb_create_instance_cache() duckdb_instance_cache;
+pub extern fn duckdb_get_or_create_from_cache(instance_cache: duckdb_instance_cache, path: [*c]const u8, out_database: [*c]duckdb_database, config: duckdb_config, out_error: [*c][*c]u8) duckdb_state;
+pub extern fn duckdb_destroy_instance_cache(instance_cache: [*c]duckdb_instance_cache) void;
+pub extern fn duckdb_open(path: [*c]const u8, out_database: [*c]duckdb_database) duckdb_state;
+pub extern fn duckdb_open_ext(path: [*c]const u8, out_database: [*c]duckdb_database, config: duckdb_config, out_error: [*c][*c]u8) duckdb_state;
+pub extern fn duckdb_close(database: [*c]duckdb_database) void;
+pub extern fn duckdb_library_version() [*c]const u8;
+pub extern fn duckdb_create_config(out_config: [*c]duckdb_config) duckdb_state;
+pub extern fn duckdb_config_count() usize;
+pub extern fn duckdb_get_config_flag(index: usize, out_name: [*c][*c]const u8, out_description: [*c][*c]const u8) duckdb_state;
+pub extern fn duckdb_set_config(config: duckdb_config, name: [*c]const u8, option: [*c]const u8) duckdb_state;
+pub extern fn duckdb_destroy_config(config: [*c]duckdb_config) void;
+pub extern fn duckdb_destroy_expression(expr: [*c]duckdb_expression) void;
+pub extern fn duckdb_expression_return_type(expr: duckdb_expression) duckdb_logical_type;
+pub extern fn duckdb_expression_is_foldable(expr: duckdb_expression) bool;
+pub extern fn duckdb_expression_fold(context: duckdb_client_context, expr: duckdb_expression, out_value: [*c]duckdb_value) duckdb_error_data;
+pub extern fn duckdb_client_context_get_file_system(context: duckdb_client_context) duckdb_file_system;
+pub extern fn duckdb_destroy_file_system(file_system: [*c]duckdb_file_system) void;
+pub extern fn duckdb_file_system_error_data(file_system: duckdb_file_system) duckdb_error_data;
+pub extern fn duckdb_file_system_open(file_system: duckdb_file_system, path: [*c]const u8, options: duckdb_file_open_options, out_file: [*c]duckdb_file_handle) duckdb_state;
+pub extern fn duckdb_create_file_open_options() duckdb_file_open_options;
+pub extern fn duckdb_file_open_options_set_flag(options: duckdb_file_open_options, flag: duckdb_file_flag, value: bool) duckdb_state;
+pub extern fn duckdb_destroy_file_open_options(options: [*c]duckdb_file_open_options) void;
+pub extern fn duckdb_destroy_file_handle(file_handle: [*c]duckdb_file_handle) void;
+pub extern fn duckdb_file_handle_error_data(file_handle: duckdb_file_handle) duckdb_error_data;
+pub extern fn duckdb_file_handle_read(file_handle: duckdb_file_handle, buffer: ?*anyopaque, size: i64) i64;
+pub extern fn duckdb_file_handle_write(file_handle: duckdb_file_handle, buffer: ?*const anyopaque, size: i64) i64;
+pub extern fn duckdb_file_handle_tell(file_handle: duckdb_file_handle) i64;
+pub extern fn duckdb_file_handle_size(file_handle: duckdb_file_handle) i64;
+pub extern fn duckdb_file_handle_seek(file_handle: duckdb_file_handle, position: i64) duckdb_state;
+pub extern fn duckdb_file_handle_sync(file_handle: duckdb_file_handle) duckdb_state;
+pub extern fn duckdb_file_handle_close(file_handle: duckdb_file_handle) duckdb_state;
+pub extern fn duckdb_create_log_storage() duckdb_log_storage;
+pub extern fn duckdb_destroy_log_storage(log_storage: [*c]duckdb_log_storage) void;
+pub extern fn duckdb_log_storage_set_write_log_entry(log_storage: duckdb_log_storage, function: duckdb_logger_write_log_entry_t) void;
+pub extern fn duckdb_log_storage_set_extra_data(log_storage: duckdb_log_storage, extra_data: ?*anyopaque, delete_callback: duckdb_delete_callback_t) void;
+pub extern fn duckdb_log_storage_set_name(log_storage: duckdb_log_storage, name: [*c]const u8) void;
+pub extern fn duckdb_register_log_storage(database: duckdb_database, log_storage: duckdb_log_storage) duckdb_state;
+pub extern fn duckdb_create_logical_type(@"type": duckdb_type) duckdb_logical_type;
+pub extern fn duckdb_logical_type_get_alias(@"type": duckdb_logical_type) [*c]u8;
+pub extern fn duckdb_logical_type_set_alias(@"type": duckdb_logical_type, alias: [*c]const u8) void;
+pub extern fn duckdb_create_list_type(@"type": duckdb_logical_type) duckdb_logical_type;
+pub extern fn duckdb_create_array_type(@"type": duckdb_logical_type, array_size: idx_t) duckdb_logical_type;
+pub extern fn duckdb_create_map_type(key_type: duckdb_logical_type, value_type: duckdb_logical_type) duckdb_logical_type;
+pub extern fn duckdb_create_union_type(member_types: [*c]duckdb_logical_type, member_names: [*c][*c]const u8, member_count: idx_t) duckdb_logical_type;
+pub extern fn duckdb_create_struct_type(member_types: [*c]duckdb_logical_type, member_names: [*c][*c]const u8, member_count: idx_t) duckdb_logical_type;
+pub extern fn duckdb_create_enum_type(member_names: [*c][*c]const u8, member_count: idx_t) duckdb_logical_type;
+pub extern fn duckdb_create_decimal_type(width: u8, scale: u8) duckdb_logical_type;
+pub extern fn duckdb_get_type_id(@"type": duckdb_logical_type) duckdb_type;
+pub extern fn duckdb_decimal_width(@"type": duckdb_logical_type) u8;
+pub extern fn duckdb_decimal_scale(@"type": duckdb_logical_type) u8;
+pub extern fn duckdb_decimal_internal_type(@"type": duckdb_logical_type) duckdb_type;
+pub extern fn duckdb_enum_internal_type(@"type": duckdb_logical_type) duckdb_type;
+pub extern fn duckdb_enum_dictionary_size(@"type": duckdb_logical_type) u32;
+pub extern fn duckdb_enum_dictionary_value(@"type": duckdb_logical_type, index: idx_t) [*c]u8;
+pub extern fn duckdb_list_type_child_type(@"type": duckdb_logical_type) duckdb_logical_type;
+pub extern fn duckdb_array_type_child_type(@"type": duckdb_logical_type) duckdb_logical_type;
+pub extern fn duckdb_array_type_array_size(@"type": duckdb_logical_type) idx_t;
+pub extern fn duckdb_map_type_key_type(@"type": duckdb_logical_type) duckdb_logical_type;
+pub extern fn duckdb_map_type_value_type(@"type": duckdb_logical_type) duckdb_logical_type;
+pub extern fn duckdb_struct_type_child_count(@"type": duckdb_logical_type) idx_t;
+pub extern fn duckdb_struct_type_child_name(@"type": duckdb_logical_type, index: idx_t) [*c]u8;
+pub extern fn duckdb_struct_type_child_type(@"type": duckdb_logical_type, index: idx_t) duckdb_logical_type;
+pub extern fn duckdb_union_type_member_count(@"type": duckdb_logical_type) idx_t;
+pub extern fn duckdb_union_type_member_name(@"type": duckdb_logical_type, index: idx_t) [*c]u8;
+pub extern fn duckdb_union_type_member_type(@"type": duckdb_logical_type, index: idx_t) duckdb_logical_type;
+pub extern fn duckdb_destroy_logical_type(@"type": [*c]duckdb_logical_type) void;
+pub extern fn duckdb_register_logical_type(con: duckdb_connection, @"type": duckdb_logical_type, info: duckdb_create_type_info) duckdb_state;
+pub extern fn duckdb_geometry_type_get_crs(@"type": duckdb_logical_type) [*c]u8;
+pub extern fn duckdb_pending_prepared(prepared_statement: duckdb_prepared_statement, out_result: [*c]duckdb_pending_result) duckdb_state;
+pub extern fn duckdb_destroy_pending(pending_result: [*c]duckdb_pending_result) void;
+pub extern fn duckdb_pending_error(pending_result: duckdb_pending_result) [*c]const u8;
+pub extern fn duckdb_pending_execute_task(pending_result: duckdb_pending_result) duckdb_pending_state;
+pub extern fn duckdb_pending_execute_check_state(pending_result: duckdb_pending_result) duckdb_pending_state;
+pub extern fn duckdb_execute_pending(pending_result: duckdb_pending_result, out_result: [*c]duckdb_result) duckdb_state;
+pub extern fn duckdb_pending_execution_is_finished(pending_state: duckdb_pending_state) bool;
+pub extern fn duckdb_prepare(connection: duckdb_connection, query: [*c]const u8, out_prepared_statement: [*c]duckdb_prepared_statement) duckdb_state;
+pub extern fn duckdb_destroy_prepare(prepared_statement: [*c]duckdb_prepared_statement) void;
+pub extern fn duckdb_prepare_error(prepared_statement: duckdb_prepared_statement) [*c]const u8;
+pub extern fn duckdb_nparams(prepared_statement: duckdb_prepared_statement) idx_t;
+pub extern fn duckdb_parameter_name(prepared_statement: duckdb_prepared_statement, index: idx_t) [*c]const u8;
+pub extern fn duckdb_param_type(prepared_statement: duckdb_prepared_statement, param_idx: idx_t) duckdb_type;
+pub extern fn duckdb_param_logical_type(prepared_statement: duckdb_prepared_statement, param_idx: idx_t) duckdb_logical_type;
+pub extern fn duckdb_clear_bindings(prepared_statement: duckdb_prepared_statement) duckdb_state;
+pub extern fn duckdb_prepared_statement_type(statement: duckdb_prepared_statement) duckdb_statement_type;
+pub extern fn duckdb_prepared_statement_column_count(prepared_statement: duckdb_prepared_statement) idx_t;
+pub extern fn duckdb_prepared_statement_column_name(prepared_statement: duckdb_prepared_statement, col_idx: idx_t) [*c]const u8;
+pub extern fn duckdb_prepared_statement_column_logical_type(prepared_statement: duckdb_prepared_statement, col_idx: idx_t) duckdb_logical_type;
+pub extern fn duckdb_prepared_statement_column_type(prepared_statement: duckdb_prepared_statement, col_idx: idx_t) duckdb_type;
+pub extern fn duckdb_bind_value(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: duckdb_value) duckdb_state;
+pub extern fn duckdb_bind_parameter_index(prepared_statement: duckdb_prepared_statement, param_idx_out: [*c]idx_t, name: [*c]const u8) duckdb_state;
+pub extern fn duckdb_bind_boolean(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: bool) duckdb_state;
+pub extern fn duckdb_bind_int8(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: i8) duckdb_state;
+pub extern fn duckdb_bind_int16(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: i16) duckdb_state;
+pub extern fn duckdb_bind_int32(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: i32) duckdb_state;
+pub extern fn duckdb_bind_int64(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: i64) duckdb_state;
+pub extern fn duckdb_bind_hugeint(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: duckdb_hugeint) duckdb_state;
+pub extern fn duckdb_bind_uhugeint(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: duckdb_uhugeint) duckdb_state;
+pub extern fn duckdb_bind_decimal(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: duckdb_decimal) duckdb_state;
+pub extern fn duckdb_bind_uint8(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: u8) duckdb_state;
+pub extern fn duckdb_bind_uint16(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: u16) duckdb_state;
+pub extern fn duckdb_bind_uint32(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: u32) duckdb_state;
+pub extern fn duckdb_bind_uint64(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: u64) duckdb_state;
+pub extern fn duckdb_bind_float(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: f32) duckdb_state;
+pub extern fn duckdb_bind_double(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: f64) duckdb_state;
+pub extern fn duckdb_bind_date(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: duckdb_date) duckdb_state;
+pub extern fn duckdb_bind_time(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: duckdb_time) duckdb_state;
+pub extern fn duckdb_bind_timestamp(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: duckdb_timestamp) duckdb_state;
+pub extern fn duckdb_bind_timestamp_tz(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: duckdb_timestamp) duckdb_state;
+pub extern fn duckdb_bind_interval(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: duckdb_interval) duckdb_state;
+pub extern fn duckdb_bind_varchar(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: [*c]const u8) duckdb_state;
+pub extern fn duckdb_bind_varchar_length(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, val: [*c]const u8, length: idx_t) duckdb_state;
+pub extern fn duckdb_bind_blob(prepared_statement: duckdb_prepared_statement, param_idx: idx_t, data: ?*const anyopaque, length: idx_t) duckdb_state;
+pub extern fn duckdb_bind_null(prepared_statement: duckdb_prepared_statement, param_idx: idx_t) duckdb_state;
+pub extern fn duckdb_execute_prepared(prepared_statement: duckdb_prepared_statement, out_result: [*c]duckdb_result) duckdb_state;
+pub extern fn duckdb_extract_statements(connection: duckdb_connection, query: [*c]const u8, out_extracted_statements: [*c]duckdb_extracted_statements) idx_t;
+pub extern fn duckdb_prepare_extracted_statement(connection: duckdb_connection, extracted_statements: duckdb_extracted_statements, index: idx_t, out_prepared_statement: [*c]duckdb_prepared_statement) duckdb_state;
+pub extern fn duckdb_extract_statements_error(extracted_statements: duckdb_extracted_statements) [*c]const u8;
+pub extern fn duckdb_destroy_extracted(extracted_statements: [*c]duckdb_extracted_statements) void;
+pub extern fn duckdb_execute_prepared_streaming(prepared_statement: duckdb_prepared_statement, out_result: [*c]duckdb_result) duckdb_state;
+pub extern fn duckdb_pending_prepared_streaming(prepared_statement: duckdb_prepared_statement, out_result: [*c]duckdb_pending_result) duckdb_state;
+pub extern fn duckdb_query(connection: duckdb_connection, query: [*c]const u8, out_result: [*c]duckdb_result) duckdb_state;
+pub extern fn duckdb_destroy_result(result: [*c]duckdb_result) void;
+pub extern fn duckdb_column_name(result: [*c]duckdb_result, col: idx_t) [*c]const u8;
+pub extern fn duckdb_column_type(result: [*c]duckdb_result, col: idx_t) duckdb_type;
+pub extern fn duckdb_result_statement_type(result: duckdb_result) duckdb_statement_type;
+pub extern fn duckdb_column_logical_type(result: [*c]duckdb_result, col: idx_t) duckdb_logical_type;
+pub extern fn duckdb_result_get_arrow_options(result: [*c]duckdb_result) duckdb_arrow_options;
+pub extern fn duckdb_column_count(result: [*c]duckdb_result) idx_t;
+pub extern fn duckdb_rows_changed(result: [*c]duckdb_result) idx_t;
+pub extern fn duckdb_result_error(result: [*c]duckdb_result) [*c]const u8;
+pub extern fn duckdb_result_error_type(result: [*c]duckdb_result) duckdb_error_type;
+pub extern fn duckdb_result_return_type(result: duckdb_result) duckdb_result_type;
+pub extern fn duckdb_fetch_chunk(result: duckdb_result) duckdb_data_chunk;
+pub extern fn duckdb_create_error_data(@"type": duckdb_error_type, message: [*c]const u8) duckdb_error_data;
+pub extern fn duckdb_destroy_error_data(error_data: [*c]duckdb_error_data) void;
+pub extern fn duckdb_error_data_error_type(error_data: duckdb_error_data) duckdb_error_type;
+pub extern fn duckdb_error_data_message(error_data: duckdb_error_data) [*c]const u8;
+pub extern fn duckdb_error_data_has_error(error_data: duckdb_error_data) bool;
+pub extern fn duckdb_malloc(size: usize) ?*anyopaque;
+pub extern fn duckdb_free(ptr: ?*anyopaque) void;
+pub extern fn duckdb_vector_size() idx_t;
+pub extern fn duckdb_string_is_inlined(string: duckdb_string_t) bool;
+pub extern fn duckdb_string_t_length(string: duckdb_string_t) u32;
+pub extern fn duckdb_string_t_data(string: [*c]duckdb_string_t) [*c]const u8;
+pub extern fn duckdb_valid_utf8_check(str: [*c]const u8, len: idx_t) duckdb_error_data;
+pub extern fn duckdb_row_count(result: [*c]duckdb_result) idx_t;
+pub extern fn duckdb_column_data(result: [*c]duckdb_result, col: idx_t) ?*anyopaque;
+pub extern fn duckdb_nullmask_data(result: [*c]duckdb_result, col: idx_t) [*c]bool;
+pub extern fn duckdb_result_get_chunk(result: duckdb_result, chunk_index: idx_t) duckdb_data_chunk;
+pub extern fn duckdb_result_is_streaming(result: duckdb_result) bool;
+pub extern fn duckdb_result_chunk_count(result: duckdb_result) idx_t;
+pub extern fn duckdb_stream_fetch_chunk(result: duckdb_result) duckdb_data_chunk;
+pub extern fn duckdb_add_replacement_scan(db: duckdb_database, replacement: duckdb_replacement_callback_t, extra_data: ?*anyopaque, delete_callback: duckdb_delete_callback_t) void;
+pub extern fn duckdb_replacement_scan_set_function_name(info: duckdb_replacement_scan_info, function_name: [*c]const u8) void;
+pub extern fn duckdb_replacement_scan_add_parameter(info: duckdb_replacement_scan_info, parameter: duckdb_value) void;
+pub extern fn duckdb_replacement_scan_set_error(info: duckdb_replacement_scan_info, @"error": [*c]const u8) void;
+pub extern fn duckdb_create_scalar_function() duckdb_scalar_function;
+pub extern fn duckdb_destroy_scalar_function(scalar_function: [*c]duckdb_scalar_function) void;
+pub extern fn duckdb_scalar_function_set_name(scalar_function: duckdb_scalar_function, name: [*c]const u8) void;
+pub extern fn duckdb_scalar_function_set_varargs(scalar_function: duckdb_scalar_function, @"type": duckdb_logical_type) void;
+pub extern fn duckdb_scalar_function_set_special_handling(scalar_function: duckdb_scalar_function) void;
+pub extern fn duckdb_scalar_function_set_volatile(scalar_function: duckdb_scalar_function) void;
+pub extern fn duckdb_scalar_function_add_parameter(scalar_function: duckdb_scalar_function, @"type": duckdb_logical_type) void;
+pub extern fn duckdb_scalar_function_set_return_type(scalar_function: duckdb_scalar_function, @"type": duckdb_logical_type) void;
+pub extern fn duckdb_scalar_function_set_extra_info(scalar_function: duckdb_scalar_function, extra_info: ?*anyopaque, destroy: duckdb_delete_callback_t) void;
+pub extern fn duckdb_scalar_function_set_bind(scalar_function: duckdb_scalar_function, bind: duckdb_scalar_function_bind_t) void;
+pub extern fn duckdb_scalar_function_set_bind_data(info: duckdb_bind_info, bind_data: ?*anyopaque, destroy: duckdb_delete_callback_t) void;
+pub extern fn duckdb_scalar_function_set_bind_data_copy(info: duckdb_bind_info, copy: duckdb_copy_callback_t) void;
+pub extern fn duckdb_scalar_function_bind_set_error(info: duckdb_bind_info, @"error": [*c]const u8) void;
+pub extern fn duckdb_scalar_function_set_function(scalar_function: duckdb_scalar_function, function: duckdb_scalar_function_t) void;
+pub extern fn duckdb_register_scalar_function(con: duckdb_connection, scalar_function: duckdb_scalar_function) duckdb_state;
+pub extern fn duckdb_scalar_function_get_extra_info(info: duckdb_function_info) ?*anyopaque;
+pub extern fn duckdb_scalar_function_bind_get_extra_info(info: duckdb_bind_info) ?*anyopaque;
+pub extern fn duckdb_scalar_function_get_bind_data(info: duckdb_function_info) ?*anyopaque;
+pub extern fn duckdb_scalar_function_get_client_context(info: duckdb_bind_info, out_context: [*c]duckdb_client_context) void;
+pub extern fn duckdb_scalar_function_set_error(info: duckdb_function_info, @"error": [*c]const u8) void;
+pub extern fn duckdb_create_scalar_function_set(name: [*c]const u8) duckdb_scalar_function_set;
+pub extern fn duckdb_destroy_scalar_function_set(scalar_function_set: [*c]duckdb_scalar_function_set) void;
+pub extern fn duckdb_add_scalar_function_to_set(set: duckdb_scalar_function_set, function: duckdb_scalar_function) duckdb_state;
+pub extern fn duckdb_register_scalar_function_set(con: duckdb_connection, set: duckdb_scalar_function_set) duckdb_state;
+pub extern fn duckdb_scalar_function_bind_get_argument_count(info: duckdb_bind_info) idx_t;
+pub extern fn duckdb_scalar_function_bind_get_argument(info: duckdb_bind_info, index: idx_t) duckdb_expression;
+pub extern fn duckdb_scalar_function_get_state(info: duckdb_function_info) ?*anyopaque;
+pub extern fn duckdb_scalar_function_set_init(scalar_function: duckdb_scalar_function, init: duckdb_scalar_function_init_t) void;
+pub extern fn duckdb_scalar_function_init_set_error(info: duckdb_init_info, @"error": [*c]const u8) void;
+pub extern fn duckdb_scalar_function_init_set_state(info: duckdb_init_info, state: ?*anyopaque, destroy: duckdb_delete_callback_t) void;
+pub extern fn duckdb_scalar_function_init_get_client_context(info: duckdb_init_info, out_context: [*c]duckdb_client_context) void;
+pub extern fn duckdb_scalar_function_init_get_bind_data(info: duckdb_init_info) ?*anyopaque;
+pub extern fn duckdb_scalar_function_init_get_extra_info(info: duckdb_init_info) ?*anyopaque;
+pub extern fn duckdb_table_description_create(connection: duckdb_connection, schema: [*c]const u8, table: [*c]const u8, out: [*c]duckdb_table_description) duckdb_state;
+pub extern fn duckdb_table_description_create_ext(connection: duckdb_connection, catalog: [*c]const u8, schema: [*c]const u8, table: [*c]const u8, out: [*c]duckdb_table_description) duckdb_state;
+pub extern fn duckdb_table_description_destroy(table_description: [*c]duckdb_table_description) void;
+pub extern fn duckdb_table_description_error(table_description: duckdb_table_description) [*c]const u8;
+pub extern fn duckdb_column_has_default(table_description: duckdb_table_description, index: idx_t, out: [*c]bool) duckdb_state;
+pub extern fn duckdb_table_description_get_column_count(table_description: duckdb_table_description) idx_t;
+pub extern fn duckdb_table_description_get_column_name(table_description: duckdb_table_description, index: idx_t) [*c]u8;
+pub extern fn duckdb_table_description_get_column_type(table_description: duckdb_table_description, index: idx_t) duckdb_logical_type;
+pub extern fn duckdb_create_table_function() duckdb_table_function;
+pub extern fn duckdb_destroy_table_function(table_function: [*c]duckdb_table_function) void;
+pub extern fn duckdb_table_function_set_name(table_function: duckdb_table_function, name: [*c]const u8) void;
+pub extern fn duckdb_table_function_add_parameter(table_function: duckdb_table_function, @"type": duckdb_logical_type) void;
+pub extern fn duckdb_table_function_add_named_parameter(table_function: duckdb_table_function, name: [*c]const u8, @"type": duckdb_logical_type) void;
+pub extern fn duckdb_table_function_set_extra_info(table_function: duckdb_table_function, extra_info: ?*anyopaque, destroy: duckdb_delete_callback_t) void;
+pub extern fn duckdb_table_function_set_bind(table_function: duckdb_table_function, bind: duckdb_table_function_bind_t) void;
+pub extern fn duckdb_table_function_set_init(table_function: duckdb_table_function, init: duckdb_table_function_init_t) void;
+pub extern fn duckdb_table_function_set_local_init(table_function: duckdb_table_function, init: duckdb_table_function_init_t) void;
+pub extern fn duckdb_table_function_set_function(table_function: duckdb_table_function, function: duckdb_table_function_t) void;
+pub extern fn duckdb_table_function_supports_projection_pushdown(table_function: duckdb_table_function, pushdown: bool) void;
+pub extern fn duckdb_register_table_function(con: duckdb_connection, function: duckdb_table_function) duckdb_state;
+pub extern fn duckdb_bind_get_extra_info(info: duckdb_bind_info) ?*anyopaque;
+pub extern fn duckdb_table_function_get_client_context(info: duckdb_bind_info, out_context: [*c]duckdb_client_context) void;
+pub extern fn duckdb_bind_add_result_column(info: duckdb_bind_info, name: [*c]const u8, @"type": duckdb_logical_type) void;
+pub extern fn duckdb_bind_get_parameter_count(info: duckdb_bind_info) idx_t;
+pub extern fn duckdb_bind_get_parameter(info: duckdb_bind_info, index: idx_t) duckdb_value;
+pub extern fn duckdb_bind_get_named_parameter(info: duckdb_bind_info, name: [*c]const u8) duckdb_value;
+pub extern fn duckdb_bind_set_bind_data(info: duckdb_bind_info, bind_data: ?*anyopaque, destroy: duckdb_delete_callback_t) void;
+pub extern fn duckdb_bind_set_cardinality(info: duckdb_bind_info, cardinality: idx_t, is_exact: bool) void;
+pub extern fn duckdb_bind_set_error(info: duckdb_bind_info, @"error": [*c]const u8) void;
+pub extern fn duckdb_init_get_extra_info(info: duckdb_init_info) ?*anyopaque;
+pub extern fn duckdb_init_get_bind_data(info: duckdb_init_info) ?*anyopaque;
+pub extern fn duckdb_init_set_init_data(info: duckdb_init_info, init_data: ?*anyopaque, destroy: duckdb_delete_callback_t) void;
+pub extern fn duckdb_init_get_column_count(info: duckdb_init_info) idx_t;
+pub extern fn duckdb_init_get_column_index(info: duckdb_init_info, column_index: idx_t) idx_t;
+pub extern fn duckdb_init_set_max_threads(info: duckdb_init_info, max_threads: idx_t) void;
+pub extern fn duckdb_init_set_error(info: duckdb_init_info, @"error": [*c]const u8) void;
+pub extern fn duckdb_function_get_extra_info(info: duckdb_function_info) ?*anyopaque;
+pub extern fn duckdb_function_get_bind_data(info: duckdb_function_info) ?*anyopaque;
+pub extern fn duckdb_function_get_init_data(info: duckdb_function_info) ?*anyopaque;
+pub extern fn duckdb_function_get_local_init_data(info: duckdb_function_info) ?*anyopaque;
+pub extern fn duckdb_function_set_error(info: duckdb_function_info, @"error": [*c]const u8) void;
+pub extern fn duckdb_table_function_bind_get_result_column_count(info: duckdb_bind_info) idx_t;
+pub extern fn duckdb_table_function_bind_get_result_column_name(info: duckdb_bind_info, col_idx: idx_t) [*c]const u8;
+pub extern fn duckdb_table_function_bind_get_result_column_type(info: duckdb_bind_info, col_idx: idx_t) duckdb_logical_type;
+pub extern fn duckdb_execute_tasks(database: duckdb_database, max_tasks: idx_t) void;
+pub extern fn duckdb_create_task_state(database: duckdb_database) duckdb_task_state;
+pub extern fn duckdb_execute_tasks_state(state: duckdb_task_state) void;
+pub extern fn duckdb_execute_n_tasks_state(state: duckdb_task_state, max_tasks: idx_t) idx_t;
+pub extern fn duckdb_finish_execution(state: duckdb_task_state) void;
+pub extern fn duckdb_task_state_is_finished(state: duckdb_task_state) bool;
+pub extern fn duckdb_destroy_task_state(state: duckdb_task_state) void;
+pub extern fn duckdb_execution_is_finished(con: duckdb_connection) bool;
+pub extern fn duckdb_destroy_value(value: [*c]duckdb_value) void;
+pub extern fn duckdb_create_varchar(text: [*c]const u8) duckdb_value;
+pub extern fn duckdb_create_varchar_length(text: [*c]const u8, length: idx_t) duckdb_value;
+pub extern fn duckdb_create_bool(input: bool) duckdb_value;
+pub extern fn duckdb_create_int8(input: i8) duckdb_value;
+pub extern fn duckdb_create_uint8(input: u8) duckdb_value;
+pub extern fn duckdb_create_int16(input: i16) duckdb_value;
+pub extern fn duckdb_create_uint16(input: u16) duckdb_value;
+pub extern fn duckdb_create_int32(input: i32) duckdb_value;
+pub extern fn duckdb_create_uint32(input: u32) duckdb_value;
+pub extern fn duckdb_create_uint64(input: u64) duckdb_value;
+pub extern fn duckdb_create_int64(val: i64) duckdb_value;
+pub extern fn duckdb_create_hugeint(input: duckdb_hugeint) duckdb_value;
+pub extern fn duckdb_create_uhugeint(input: duckdb_uhugeint) duckdb_value;
+pub extern fn duckdb_create_bignum(input: duckdb_bignum) duckdb_value;
+pub extern fn duckdb_create_decimal(input: duckdb_decimal) duckdb_value;
+pub extern fn duckdb_create_float(input: f32) duckdb_value;
+pub extern fn duckdb_create_double(input: f64) duckdb_value;
+pub extern fn duckdb_create_date(input: duckdb_date) duckdb_value;
+pub extern fn duckdb_create_time(input: duckdb_time) duckdb_value;
+pub extern fn duckdb_create_time_ns(input: duckdb_time_ns) duckdb_value;
+pub extern fn duckdb_create_time_tz_value(value: duckdb_time_tz) duckdb_value;
+pub extern fn duckdb_create_timestamp(input: duckdb_timestamp) duckdb_value;
+pub extern fn duckdb_create_timestamp_tz(input: duckdb_timestamp) duckdb_value;
+pub extern fn duckdb_create_timestamp_s(input: duckdb_timestamp_s) duckdb_value;
+pub extern fn duckdb_create_timestamp_ms(input: duckdb_timestamp_ms) duckdb_value;
+pub extern fn duckdb_create_timestamp_ns(input: duckdb_timestamp_ns) duckdb_value;
+pub extern fn duckdb_create_interval(input: duckdb_interval) duckdb_value;
+pub extern fn duckdb_create_blob(data: [*c]const u8, length: idx_t) duckdb_value;
+pub extern fn duckdb_create_bit(input: duckdb_bit) duckdb_value;
+pub extern fn duckdb_create_uuid(input: duckdb_uhugeint) duckdb_value;
+pub extern fn duckdb_get_bool(val: duckdb_value) bool;
+pub extern fn duckdb_get_int8(val: duckdb_value) i8;
+pub extern fn duckdb_get_uint8(val: duckdb_value) u8;
+pub extern fn duckdb_get_int16(val: duckdb_value) i16;
+pub extern fn duckdb_get_uint16(val: duckdb_value) u16;
+pub extern fn duckdb_get_int32(val: duckdb_value) i32;
+pub extern fn duckdb_get_uint32(val: duckdb_value) u32;
+pub extern fn duckdb_get_int64(val: duckdb_value) i64;
+pub extern fn duckdb_get_uint64(val: duckdb_value) u64;
+pub extern fn duckdb_get_hugeint(val: duckdb_value) duckdb_hugeint;
+pub extern fn duckdb_get_uhugeint(val: duckdb_value) duckdb_uhugeint;
+pub extern fn duckdb_get_bignum(val: duckdb_value) duckdb_bignum;
+pub extern fn duckdb_get_decimal(val: duckdb_value) duckdb_decimal;
+pub extern fn duckdb_get_float(val: duckdb_value) f32;
+pub extern fn duckdb_get_double(val: duckdb_value) f64;
+pub extern fn duckdb_get_date(val: duckdb_value) duckdb_date;
+pub extern fn duckdb_get_time(val: duckdb_value) duckdb_time;
+pub extern fn duckdb_get_time_ns(val: duckdb_value) duckdb_time_ns;
+pub extern fn duckdb_get_time_tz(val: duckdb_value) duckdb_time_tz;
+pub extern fn duckdb_get_timestamp(val: duckdb_value) duckdb_timestamp;
+pub extern fn duckdb_get_timestamp_tz(val: duckdb_value) duckdb_timestamp;
+pub extern fn duckdb_get_timestamp_s(val: duckdb_value) duckdb_timestamp_s;
+pub extern fn duckdb_get_timestamp_ms(val: duckdb_value) duckdb_timestamp_ms;
+pub extern fn duckdb_get_timestamp_ns(val: duckdb_value) duckdb_timestamp_ns;
+pub extern fn duckdb_get_interval(val: duckdb_value) duckdb_interval;
+pub extern fn duckdb_get_value_type(val: duckdb_value) duckdb_logical_type;
+pub extern fn duckdb_get_blob(val: duckdb_value) duckdb_blob;
+pub extern fn duckdb_get_bit(val: duckdb_value) duckdb_bit;
+pub extern fn duckdb_get_uuid(val: duckdb_value) duckdb_uhugeint;
+pub extern fn duckdb_get_varchar(value: duckdb_value) [*c]u8;
+pub extern fn duckdb_create_struct_value(@"type": duckdb_logical_type, values: [*c]duckdb_value) duckdb_value;
+pub extern fn duckdb_create_list_value(@"type": duckdb_logical_type, values: [*c]duckdb_value, value_count: idx_t) duckdb_value;
+pub extern fn duckdb_create_array_value(@"type": duckdb_logical_type, values: [*c]duckdb_value, value_count: idx_t) duckdb_value;
+pub extern fn duckdb_create_map_value(map_type: duckdb_logical_type, keys: [*c]duckdb_value, values: [*c]duckdb_value, entry_count: idx_t) duckdb_value;
+pub extern fn duckdb_create_union_value(union_type: duckdb_logical_type, tag_index: idx_t, value: duckdb_value) duckdb_value;
+pub extern fn duckdb_get_map_size(value: duckdb_value) idx_t;
+pub extern fn duckdb_get_map_key(value: duckdb_value, index: idx_t) duckdb_value;
+pub extern fn duckdb_get_map_value(value: duckdb_value, index: idx_t) duckdb_value;
+pub extern fn duckdb_is_null_value(value: duckdb_value) bool;
+pub extern fn duckdb_create_null_value() duckdb_value;
+pub extern fn duckdb_get_list_size(value: duckdb_value) idx_t;
+pub extern fn duckdb_get_list_child(value: duckdb_value, index: idx_t) duckdb_value;
+pub extern fn duckdb_create_enum_value(@"type": duckdb_logical_type, value: u64) duckdb_value;
+pub extern fn duckdb_get_enum_value(value: duckdb_value) u64;
+pub extern fn duckdb_get_struct_child(value: duckdb_value, index: idx_t) duckdb_value;
+pub extern fn duckdb_value_to_string(value: duckdb_value) [*c]u8;
+pub extern fn duckdb_value_boolean(result: [*c]duckdb_result, col: idx_t, row: idx_t) bool;
+pub extern fn duckdb_value_int8(result: [*c]duckdb_result, col: idx_t, row: idx_t) i8;
+pub extern fn duckdb_value_int16(result: [*c]duckdb_result, col: idx_t, row: idx_t) i16;
+pub extern fn duckdb_value_int32(result: [*c]duckdb_result, col: idx_t, row: idx_t) i32;
+pub extern fn duckdb_value_int64(result: [*c]duckdb_result, col: idx_t, row: idx_t) i64;
+pub extern fn duckdb_value_hugeint(result: [*c]duckdb_result, col: idx_t, row: idx_t) duckdb_hugeint;
+pub extern fn duckdb_value_uhugeint(result: [*c]duckdb_result, col: idx_t, row: idx_t) duckdb_uhugeint;
+pub extern fn duckdb_value_decimal(result: [*c]duckdb_result, col: idx_t, row: idx_t) duckdb_decimal;
+pub extern fn duckdb_value_uint8(result: [*c]duckdb_result, col: idx_t, row: idx_t) u8;
+pub extern fn duckdb_value_uint16(result: [*c]duckdb_result, col: idx_t, row: idx_t) u16;
+pub extern fn duckdb_value_uint32(result: [*c]duckdb_result, col: idx_t, row: idx_t) u32;
+pub extern fn duckdb_value_uint64(result: [*c]duckdb_result, col: idx_t, row: idx_t) u64;
+pub extern fn duckdb_value_float(result: [*c]duckdb_result, col: idx_t, row: idx_t) f32;
+pub extern fn duckdb_value_double(result: [*c]duckdb_result, col: idx_t, row: idx_t) f64;
+pub extern fn duckdb_value_date(result: [*c]duckdb_result, col: idx_t, row: idx_t) duckdb_date;
+pub extern fn duckdb_value_time(result: [*c]duckdb_result, col: idx_t, row: idx_t) duckdb_time;
+pub extern fn duckdb_value_timestamp(result: [*c]duckdb_result, col: idx_t, row: idx_t) duckdb_timestamp;
+pub extern fn duckdb_value_interval(result: [*c]duckdb_result, col: idx_t, row: idx_t) duckdb_interval;
+pub extern fn duckdb_value_varchar(result: [*c]duckdb_result, col: idx_t, row: idx_t) [*c]u8;
+pub extern fn duckdb_value_string(result: [*c]duckdb_result, col: idx_t, row: idx_t) duckdb_string;
+pub extern fn duckdb_value_varchar_internal(result: [*c]duckdb_result, col: idx_t, row: idx_t) [*c]u8;
+pub extern fn duckdb_value_string_internal(result: [*c]duckdb_result, col: idx_t, row: idx_t) duckdb_string;
+pub extern fn duckdb_value_blob(result: [*c]duckdb_result, col: idx_t, row: idx_t) duckdb_blob;
+pub extern fn duckdb_value_is_null(result: [*c]duckdb_result, col: idx_t, row: idx_t) bool;
+pub extern fn duckdb_create_vector(@"type": duckdb_logical_type, capacity: idx_t) duckdb_vector;
+pub extern fn duckdb_destroy_vector(vector: [*c]duckdb_vector) void;
+pub extern fn duckdb_vector_get_column_type(vector: duckdb_vector) duckdb_logical_type;
+pub extern fn duckdb_vector_get_data(vector: duckdb_vector) ?*anyopaque;
+pub extern fn duckdb_vector_get_validity(vector: duckdb_vector) [*c]u64;
+pub extern fn duckdb_vector_ensure_validity_writable(vector: duckdb_vector) void;
+pub extern fn duckdb_vector_assign_string_element(vector: duckdb_vector, index: idx_t, str: [*c]const u8) void;
+pub extern fn duckdb_vector_assign_string_element_len(vector: duckdb_vector, index: idx_t, str: [*c]const u8, str_len: idx_t) void;
+pub extern fn duckdb_unsafe_vector_assign_string_element_len(vector: duckdb_vector, index: idx_t, str: [*c]const u8, str_len: idx_t) void;
+pub extern fn duckdb_list_vector_get_child(vector: duckdb_vector) duckdb_vector;
+pub extern fn duckdb_list_vector_get_size(vector: duckdb_vector) idx_t;
+pub extern fn duckdb_list_vector_set_size(vector: duckdb_vector, size: idx_t) duckdb_state;
+pub extern fn duckdb_list_vector_reserve(vector: duckdb_vector, required_capacity: idx_t) duckdb_state;
+pub extern fn duckdb_struct_vector_get_child(vector: duckdb_vector, index: idx_t) duckdb_vector;
+pub extern fn duckdb_array_vector_get_child(vector: duckdb_vector) duckdb_vector;
+pub extern fn duckdb_slice_vector(vector: duckdb_vector, sel: duckdb_selection_vector, len: idx_t) void;
+pub extern fn duckdb_vector_copy_sel(src: duckdb_vector, dst: duckdb_vector, sel: duckdb_selection_vector, src_count: idx_t, src_offset: idx_t, dst_offset: idx_t) void;
+pub extern fn duckdb_vector_reference_value(vector: duckdb_vector, value: duckdb_value) void;
+pub extern fn duckdb_vector_reference_vector(to_vector: duckdb_vector, from_vector: duckdb_vector) void;
+pub extern fn duckdb_validity_row_is_valid(validity: [*c]u64, row: idx_t) bool;
+pub extern fn duckdb_validity_set_row_validity(validity: [*c]u64, row: idx_t, valid: bool) void;
+pub extern fn duckdb_validity_set_row_invalid(validity: [*c]u64, row: idx_t) void;
+pub extern fn duckdb_validity_set_row_valid(validity: [*c]u64, row: idx_t) void;
+pub extern fn duckdb_create_selection_vector(size: idx_t) duckdb_selection_vector;
+pub extern fn duckdb_destroy_selection_vector(sel: duckdb_selection_vector) void;
+pub extern fn duckdb_selection_vector_get_data_ptr(sel: duckdb_selection_vector) [*c]sel_t;
+pub const struct_duckdb_extension_access = extern struct {
+    set_error: ?*const fn (info: duckdb_extension_info, @"error": [*c]const u8) callconv(.c) void = null,
+    get_database: ?*const fn (info: duckdb_extension_info) callconv(.c) [*c]duckdb_database = null,
+    get_api: ?*const fn (info: duckdb_extension_info, version: [*c]const u8) callconv(.c) ?*const anyopaque = null,
+};
 pub const duckdb_ext_api_v1 = extern struct {
     duckdb_open: ?*const fn (path: [*c]const u8, out_database: [*c]duckdb_database) callconv(.c) duckdb_state = null,
     duckdb_open_ext: ?*const fn (path: [*c]const u8, out_database: [*c]duckdb_database, config: duckdb_config, out_error: [*c][*c]u8) callconv(.c) duckdb_state = null,
@@ -1544,9 +2044,9 @@ pub const duckdb_ext_api_v1 = extern struct {
     duckdb_interrupt: ?*const fn (connection: duckdb_connection) callconv(.c) void = null,
     duckdb_query_progress: ?*const fn (connection: duckdb_connection) callconv(.c) duckdb_query_progress_type = null,
     duckdb_disconnect: ?*const fn (connection: [*c]duckdb_connection) callconv(.c) void = null,
-    duckdb_library_version: ?*const fn (...) callconv(.c) [*c]const u8 = null,
+    duckdb_library_version: ?*const fn () callconv(.c) [*c]const u8 = null,
     duckdb_create_config: ?*const fn (out_config: [*c]duckdb_config) callconv(.c) duckdb_state = null,
-    duckdb_config_count: ?*const fn (...) callconv(.c) usize = null,
+    duckdb_config_count: ?*const fn () callconv(.c) usize = null,
     duckdb_get_config_flag: ?*const fn (index: usize, out_name: [*c][*c]const u8, out_description: [*c][*c]const u8) callconv(.c) duckdb_state = null,
     duckdb_set_config: ?*const fn (config: duckdb_config, name: [*c]const u8, option: [*c]const u8) callconv(.c) duckdb_state = null,
     duckdb_destroy_config: ?*const fn (config: [*c]duckdb_config) callconv(.c) void = null,
@@ -1563,7 +2063,7 @@ pub const duckdb_ext_api_v1 = extern struct {
     duckdb_result_return_type: ?*const fn (result: duckdb_result) callconv(.c) duckdb_result_type = null,
     duckdb_malloc: ?*const fn (size: usize) callconv(.c) ?*anyopaque = null,
     duckdb_free: ?*const fn (ptr: ?*anyopaque) callconv(.c) void = null,
-    duckdb_vector_size: ?*const fn (...) callconv(.c) idx_t = null,
+    duckdb_vector_size: ?*const fn () callconv(.c) idx_t = null,
     duckdb_string_is_inlined: ?*const fn (string: duckdb_string_t) callconv(.c) bool = null,
     duckdb_string_t_length: ?*const fn (string: duckdb_string_t) callconv(.c) u32 = null,
     duckdb_string_t_data: ?*const fn (string: [*c]duckdb_string_t) callconv(.c) [*c]const u8 = null,
@@ -1651,7 +2151,7 @@ pub const duckdb_ext_api_v1 = extern struct {
     duckdb_create_timestamp: ?*const fn (input: duckdb_timestamp) callconv(.c) duckdb_value = null,
     duckdb_create_interval: ?*const fn (input: duckdb_interval) callconv(.c) duckdb_value = null,
     duckdb_create_blob: ?*const fn (data: [*c]const u8, length: idx_t) callconv(.c) duckdb_value = null,
-    duckdb_create_varint: ?*const fn (input: duckdb_varint) callconv(.c) duckdb_value = null,
+    duckdb_create_bignum: ?*const fn (input: duckdb_bignum) callconv(.c) duckdb_value = null,
     duckdb_create_decimal: ?*const fn (input: duckdb_decimal) callconv(.c) duckdb_value = null,
     duckdb_create_bit: ?*const fn (input: duckdb_bit) callconv(.c) duckdb_value = null,
     duckdb_create_uuid: ?*const fn (input: duckdb_uhugeint) callconv(.c) duckdb_value = null,
@@ -1675,7 +2175,7 @@ pub const duckdb_ext_api_v1 = extern struct {
     duckdb_get_interval: ?*const fn (val: duckdb_value) callconv(.c) duckdb_interval = null,
     duckdb_get_value_type: ?*const fn (val: duckdb_value) callconv(.c) duckdb_logical_type = null,
     duckdb_get_blob: ?*const fn (val: duckdb_value) callconv(.c) duckdb_blob = null,
-    duckdb_get_varint: ?*const fn (val: duckdb_value) callconv(.c) duckdb_varint = null,
+    duckdb_get_bignum: ?*const fn (val: duckdb_value) callconv(.c) duckdb_bignum = null,
     duckdb_get_decimal: ?*const fn (val: duckdb_value) callconv(.c) duckdb_decimal = null,
     duckdb_get_bit: ?*const fn (val: duckdb_value) callconv(.c) duckdb_bit = null,
     duckdb_get_uuid: ?*const fn (val: duckdb_value) callconv(.c) duckdb_uhugeint = null,
@@ -1687,7 +2187,7 @@ pub const duckdb_ext_api_v1 = extern struct {
     duckdb_get_map_key: ?*const fn (value: duckdb_value, index: idx_t) callconv(.c) duckdb_value = null,
     duckdb_get_map_value: ?*const fn (value: duckdb_value, index: idx_t) callconv(.c) duckdb_value = null,
     duckdb_is_null_value: ?*const fn (value: duckdb_value) callconv(.c) bool = null,
-    duckdb_create_null_value: ?*const fn (...) callconv(.c) duckdb_value = null,
+    duckdb_create_null_value: ?*const fn () callconv(.c) duckdb_value = null,
     duckdb_get_list_size: ?*const fn (value: duckdb_value) callconv(.c) idx_t = null,
     duckdb_get_list_child: ?*const fn (value: duckdb_value, index: idx_t) callconv(.c) duckdb_value = null,
     duckdb_create_enum_value: ?*const fn (@"type": duckdb_logical_type, value: u64) callconv(.c) duckdb_value = null,
@@ -1746,7 +2246,7 @@ pub const duckdb_ext_api_v1 = extern struct {
     duckdb_validity_set_row_validity: ?*const fn (validity: [*c]u64, row: idx_t, valid: bool) callconv(.c) void = null,
     duckdb_validity_set_row_invalid: ?*const fn (validity: [*c]u64, row: idx_t) callconv(.c) void = null,
     duckdb_validity_set_row_valid: ?*const fn (validity: [*c]u64, row: idx_t) callconv(.c) void = null,
-    duckdb_create_scalar_function: ?*const fn (...) callconv(.c) duckdb_scalar_function = null,
+    duckdb_create_scalar_function: ?*const fn () callconv(.c) duckdb_scalar_function = null,
     duckdb_destroy_scalar_function: ?*const fn (scalar_function: [*c]duckdb_scalar_function) callconv(.c) void = null,
     duckdb_scalar_function_set_name: ?*const fn (scalar_function: duckdb_scalar_function, name: [*c]const u8) callconv(.c) void = null,
     duckdb_scalar_function_set_varargs: ?*const fn (scalar_function: duckdb_scalar_function, @"type": duckdb_logical_type) callconv(.c) void = null,
@@ -1763,7 +2263,7 @@ pub const duckdb_ext_api_v1 = extern struct {
     duckdb_destroy_scalar_function_set: ?*const fn (scalar_function_set: [*c]duckdb_scalar_function_set) callconv(.c) void = null,
     duckdb_add_scalar_function_to_set: ?*const fn (set: duckdb_scalar_function_set, function: duckdb_scalar_function) callconv(.c) duckdb_state = null,
     duckdb_register_scalar_function_set: ?*const fn (con: duckdb_connection, set: duckdb_scalar_function_set) callconv(.c) duckdb_state = null,
-    duckdb_create_aggregate_function: ?*const fn (...) callconv(.c) duckdb_aggregate_function = null,
+    duckdb_create_aggregate_function: ?*const fn () callconv(.c) duckdb_aggregate_function = null,
     duckdb_destroy_aggregate_function: ?*const fn (aggregate_function: [*c]duckdb_aggregate_function) callconv(.c) void = null,
     duckdb_aggregate_function_set_name: ?*const fn (aggregate_function: duckdb_aggregate_function, name: [*c]const u8) callconv(.c) void = null,
     duckdb_aggregate_function_add_parameter: ?*const fn (aggregate_function: duckdb_aggregate_function, @"type": duckdb_logical_type) callconv(.c) void = null,
@@ -1779,7 +2279,7 @@ pub const duckdb_ext_api_v1 = extern struct {
     duckdb_destroy_aggregate_function_set: ?*const fn (aggregate_function_set: [*c]duckdb_aggregate_function_set) callconv(.c) void = null,
     duckdb_add_aggregate_function_to_set: ?*const fn (set: duckdb_aggregate_function_set, function: duckdb_aggregate_function) callconv(.c) duckdb_state = null,
     duckdb_register_aggregate_function_set: ?*const fn (con: duckdb_connection, set: duckdb_aggregate_function_set) callconv(.c) duckdb_state = null,
-    duckdb_create_table_function: ?*const fn (...) callconv(.c) duckdb_table_function = null,
+    duckdb_create_table_function: ?*const fn () callconv(.c) duckdb_table_function = null,
     duckdb_destroy_table_function: ?*const fn (table_function: [*c]duckdb_table_function) callconv(.c) void = null,
     duckdb_table_function_set_name: ?*const fn (table_function: duckdb_table_function, name: [*c]const u8) callconv(.c) void = null,
     duckdb_table_function_add_parameter: ?*const fn (table_function: duckdb_table_function, @"type": duckdb_logical_type) callconv(.c) void = null,
@@ -1844,7 +2344,7 @@ pub const duckdb_ext_api_v1 = extern struct {
     duckdb_destroy_task_state: ?*const fn (state: duckdb_task_state) callconv(.c) void = null,
     duckdb_execution_is_finished: ?*const fn (con: duckdb_connection) callconv(.c) bool = null,
     duckdb_fetch_chunk: ?*const fn (result: duckdb_result) callconv(.c) duckdb_data_chunk = null,
-    duckdb_create_cast_function: ?*const fn (...) callconv(.c) duckdb_cast_function = null,
+    duckdb_create_cast_function: ?*const fn () callconv(.c) duckdb_cast_function = null,
     duckdb_cast_function_set_source_type: ?*const fn (cast_function: duckdb_cast_function, source_type: duckdb_logical_type) callconv(.c) void = null,
     duckdb_cast_function_set_target_type: ?*const fn (cast_function: duckdb_cast_function, target_type: duckdb_logical_type) callconv(.c) void = null,
     duckdb_cast_function_set_implicit_cast_cost: ?*const fn (cast_function: duckdb_cast_function, cost: i64) callconv(.c) void = null,
@@ -1894,6 +2394,195 @@ pub const duckdb_ext_api_v1 = extern struct {
     duckdb_append_varchar_length: ?*const fn (appender: duckdb_appender, val: [*c]const u8, length: idx_t) callconv(.c) duckdb_state = null,
     duckdb_append_blob: ?*const fn (appender: duckdb_appender, data: ?*const anyopaque, length: idx_t) callconv(.c) duckdb_state = null,
     duckdb_append_null: ?*const fn (appender: duckdb_appender) callconv(.c) duckdb_state = null,
+    duckdb_row_count: ?*const fn (result: [*c]duckdb_result) callconv(.c) idx_t = null,
+    duckdb_column_data: ?*const fn (result: [*c]duckdb_result, col: idx_t) callconv(.c) ?*anyopaque = null,
+    duckdb_nullmask_data: ?*const fn (result: [*c]duckdb_result, col: idx_t) callconv(.c) [*c]bool = null,
+    duckdb_result_get_chunk: ?*const fn (result: duckdb_result, chunk_index: idx_t) callconv(.c) duckdb_data_chunk = null,
+    duckdb_result_is_streaming: ?*const fn (result: duckdb_result) callconv(.c) bool = null,
+    duckdb_result_chunk_count: ?*const fn (result: duckdb_result) callconv(.c) idx_t = null,
+    duckdb_value_boolean: ?*const fn (result: [*c]duckdb_result, col: idx_t, row: idx_t) callconv(.c) bool = null,
+    duckdb_value_int8: ?*const fn (result: [*c]duckdb_result, col: idx_t, row: idx_t) callconv(.c) i8 = null,
+    duckdb_value_int16: ?*const fn (result: [*c]duckdb_result, col: idx_t, row: idx_t) callconv(.c) i16 = null,
+    duckdb_value_int32: ?*const fn (result: [*c]duckdb_result, col: idx_t, row: idx_t) callconv(.c) i32 = null,
+    duckdb_value_int64: ?*const fn (result: [*c]duckdb_result, col: idx_t, row: idx_t) callconv(.c) i64 = null,
+    duckdb_value_hugeint: ?*const fn (result: [*c]duckdb_result, col: idx_t, row: idx_t) callconv(.c) duckdb_hugeint = null,
+    duckdb_value_uhugeint: ?*const fn (result: [*c]duckdb_result, col: idx_t, row: idx_t) callconv(.c) duckdb_uhugeint = null,
+    duckdb_value_decimal: ?*const fn (result: [*c]duckdb_result, col: idx_t, row: idx_t) callconv(.c) duckdb_decimal = null,
+    duckdb_value_uint8: ?*const fn (result: [*c]duckdb_result, col: idx_t, row: idx_t) callconv(.c) u8 = null,
+    duckdb_value_uint16: ?*const fn (result: [*c]duckdb_result, col: idx_t, row: idx_t) callconv(.c) u16 = null,
+    duckdb_value_uint32: ?*const fn (result: [*c]duckdb_result, col: idx_t, row: idx_t) callconv(.c) u32 = null,
+    duckdb_value_uint64: ?*const fn (result: [*c]duckdb_result, col: idx_t, row: idx_t) callconv(.c) u64 = null,
+    duckdb_value_float: ?*const fn (result: [*c]duckdb_result, col: idx_t, row: idx_t) callconv(.c) f32 = null,
+    duckdb_value_double: ?*const fn (result: [*c]duckdb_result, col: idx_t, row: idx_t) callconv(.c) f64 = null,
+    duckdb_value_date: ?*const fn (result: [*c]duckdb_result, col: idx_t, row: idx_t) callconv(.c) duckdb_date = null,
+    duckdb_value_time: ?*const fn (result: [*c]duckdb_result, col: idx_t, row: idx_t) callconv(.c) duckdb_time = null,
+    duckdb_value_timestamp: ?*const fn (result: [*c]duckdb_result, col: idx_t, row: idx_t) callconv(.c) duckdb_timestamp = null,
+    duckdb_value_interval: ?*const fn (result: [*c]duckdb_result, col: idx_t, row: idx_t) callconv(.c) duckdb_interval = null,
+    duckdb_value_varchar: ?*const fn (result: [*c]duckdb_result, col: idx_t, row: idx_t) callconv(.c) [*c]u8 = null,
+    duckdb_value_string: ?*const fn (result: [*c]duckdb_result, col: idx_t, row: idx_t) callconv(.c) duckdb_string = null,
+    duckdb_value_varchar_internal: ?*const fn (result: [*c]duckdb_result, col: idx_t, row: idx_t) callconv(.c) [*c]u8 = null,
+    duckdb_value_string_internal: ?*const fn (result: [*c]duckdb_result, col: idx_t, row: idx_t) callconv(.c) duckdb_string = null,
+    duckdb_value_blob: ?*const fn (result: [*c]duckdb_result, col: idx_t, row: idx_t) callconv(.c) duckdb_blob = null,
+    duckdb_value_is_null: ?*const fn (result: [*c]duckdb_result, col: idx_t, row: idx_t) callconv(.c) bool = null,
+    duckdb_execute_prepared_streaming: ?*const fn (prepared_statement: duckdb_prepared_statement, out_result: [*c]duckdb_result) callconv(.c) duckdb_state = null,
+    duckdb_pending_prepared_streaming: ?*const fn (prepared_statement: duckdb_prepared_statement, out_result: [*c]duckdb_pending_result) callconv(.c) duckdb_state = null,
+    duckdb_query_arrow: ?*const fn (connection: duckdb_connection, query: [*c]const u8, out_result: [*c]duckdb_arrow) callconv(.c) duckdb_state = null,
+    duckdb_query_arrow_schema: ?*const fn (result: duckdb_arrow, out_schema: [*c]duckdb_arrow_schema) callconv(.c) duckdb_state = null,
+    duckdb_prepared_arrow_schema: ?*const fn (prepared: duckdb_prepared_statement, out_schema: [*c]duckdb_arrow_schema) callconv(.c) duckdb_state = null,
+    duckdb_result_arrow_array: ?*const fn (result: duckdb_result, chunk: duckdb_data_chunk, out_array: [*c]duckdb_arrow_array) callconv(.c) void = null,
+    duckdb_query_arrow_array: ?*const fn (result: duckdb_arrow, out_array: [*c]duckdb_arrow_array) callconv(.c) duckdb_state = null,
+    duckdb_arrow_column_count: ?*const fn (result: duckdb_arrow) callconv(.c) idx_t = null,
+    duckdb_arrow_row_count: ?*const fn (result: duckdb_arrow) callconv(.c) idx_t = null,
+    duckdb_arrow_rows_changed: ?*const fn (result: duckdb_arrow) callconv(.c) idx_t = null,
+    duckdb_query_arrow_error: ?*const fn (result: duckdb_arrow) callconv(.c) [*c]const u8 = null,
+    duckdb_destroy_arrow: ?*const fn (result: [*c]duckdb_arrow) callconv(.c) void = null,
+    duckdb_destroy_arrow_stream: ?*const fn (stream_p: [*c]duckdb_arrow_stream) callconv(.c) void = null,
+    duckdb_execute_prepared_arrow: ?*const fn (prepared_statement: duckdb_prepared_statement, out_result: [*c]duckdb_arrow) callconv(.c) duckdb_state = null,
+    duckdb_arrow_scan: ?*const fn (connection: duckdb_connection, table_name: [*c]const u8, arrow: duckdb_arrow_stream) callconv(.c) duckdb_state = null,
+    duckdb_arrow_array_scan: ?*const fn (connection: duckdb_connection, table_name: [*c]const u8, arrow_schema: duckdb_arrow_schema, arrow_array: duckdb_arrow_array, out_stream: [*c]duckdb_arrow_stream) callconv(.c) duckdb_state = null,
+    duckdb_stream_fetch_chunk: ?*const fn (result: duckdb_result) callconv(.c) duckdb_data_chunk = null,
+    duckdb_create_instance_cache: ?*const fn () callconv(.c) duckdb_instance_cache = null,
+    duckdb_get_or_create_from_cache: ?*const fn (instance_cache: duckdb_instance_cache, path: [*c]const u8, out_database: [*c]duckdb_database, config: duckdb_config, out_error: [*c][*c]u8) callconv(.c) duckdb_state = null,
+    duckdb_destroy_instance_cache: ?*const fn (instance_cache: [*c]duckdb_instance_cache) callconv(.c) void = null,
+    duckdb_append_default_to_chunk: ?*const fn (appender: duckdb_appender, chunk: duckdb_data_chunk, col: idx_t, row: idx_t) callconv(.c) duckdb_state = null,
+    duckdb_appender_error_data: ?*const fn (appender: duckdb_appender) callconv(.c) duckdb_error_data = null,
+    duckdb_appender_create_query: ?*const fn (connection: duckdb_connection, query: [*c]const u8, column_count: idx_t, types: [*c]duckdb_logical_type, table_name: [*c]const u8, column_names: [*c][*c]const u8, out_appender: [*c]duckdb_appender) callconv(.c) duckdb_state = null,
+    duckdb_appender_clear: ?*const fn (appender: duckdb_appender) callconv(.c) duckdb_state = null,
+    duckdb_to_arrow_schema: ?*const fn (arrow_options: duckdb_arrow_options, types: [*c]duckdb_logical_type, names: [*c][*c]const u8, column_count: idx_t, out_schema: ?*struct_ArrowSchema) callconv(.c) duckdb_error_data = null,
+    duckdb_data_chunk_to_arrow: ?*const fn (arrow_options: duckdb_arrow_options, chunk: duckdb_data_chunk, out_arrow_array: ?*struct_ArrowArray) callconv(.c) duckdb_error_data = null,
+    duckdb_schema_from_arrow: ?*const fn (connection: duckdb_connection, schema: ?*struct_ArrowSchema, out_types: [*c]duckdb_arrow_converted_schema) callconv(.c) duckdb_error_data = null,
+    duckdb_data_chunk_from_arrow: ?*const fn (connection: duckdb_connection, arrow_array: ?*struct_ArrowArray, converted_schema: duckdb_arrow_converted_schema, out_chunk: [*c]duckdb_data_chunk) callconv(.c) duckdb_error_data = null,
+    duckdb_destroy_arrow_converted_schema: ?*const fn (arrow_converted_schema: [*c]duckdb_arrow_converted_schema) callconv(.c) void = null,
+    duckdb_client_context_get_catalog: ?*const fn (context: duckdb_client_context, catalog_name: [*c]const u8) callconv(.c) duckdb_catalog = null,
+    duckdb_catalog_get_type_name: ?*const fn (catalog: duckdb_catalog) callconv(.c) [*c]const u8 = null,
+    duckdb_catalog_get_entry: ?*const fn (catalog: duckdb_catalog, context: duckdb_client_context, entry_type: duckdb_catalog_entry_type, schema_name: [*c]const u8, entry_name: [*c]const u8) callconv(.c) duckdb_catalog_entry = null,
+    duckdb_destroy_catalog: ?*const fn (catalog: [*c]duckdb_catalog) callconv(.c) void = null,
+    duckdb_catalog_entry_get_type: ?*const fn (entry: duckdb_catalog_entry) callconv(.c) duckdb_catalog_entry_type = null,
+    duckdb_catalog_entry_get_name: ?*const fn (entry: duckdb_catalog_entry) callconv(.c) [*c]const u8 = null,
+    duckdb_destroy_catalog_entry: ?*const fn (entry: [*c]duckdb_catalog_entry) callconv(.c) void = null,
+    duckdb_create_config_option: ?*const fn () callconv(.c) duckdb_config_option = null,
+    duckdb_destroy_config_option: ?*const fn (option: [*c]duckdb_config_option) callconv(.c) void = null,
+    duckdb_config_option_set_name: ?*const fn (option: duckdb_config_option, name: [*c]const u8) callconv(.c) void = null,
+    duckdb_config_option_set_type: ?*const fn (option: duckdb_config_option, @"type": duckdb_logical_type) callconv(.c) void = null,
+    duckdb_config_option_set_default_value: ?*const fn (option: duckdb_config_option, default_value: duckdb_value) callconv(.c) void = null,
+    duckdb_config_option_set_default_scope: ?*const fn (option: duckdb_config_option, default_scope: duckdb_config_option_scope) callconv(.c) void = null,
+    duckdb_config_option_set_description: ?*const fn (option: duckdb_config_option, description: [*c]const u8) callconv(.c) void = null,
+    duckdb_register_config_option: ?*const fn (connection: duckdb_connection, option: duckdb_config_option) callconv(.c) duckdb_state = null,
+    duckdb_client_context_get_config_option: ?*const fn (context: duckdb_client_context, name: [*c]const u8, out_scope: [*c]duckdb_config_option_scope) callconv(.c) duckdb_value = null,
+    duckdb_create_copy_function: ?*const fn () callconv(.c) duckdb_copy_function = null,
+    duckdb_copy_function_set_name: ?*const fn (copy_function: duckdb_copy_function, name: [*c]const u8) callconv(.c) void = null,
+    duckdb_copy_function_set_extra_info: ?*const fn (copy_function: duckdb_copy_function, extra_info: ?*anyopaque, destructor: duckdb_delete_callback_t) callconv(.c) void = null,
+    duckdb_register_copy_function: ?*const fn (connection: duckdb_connection, copy_function: duckdb_copy_function) callconv(.c) duckdb_state = null,
+    duckdb_destroy_copy_function: ?*const fn (copy_function: [*c]duckdb_copy_function) callconv(.c) void = null,
+    duckdb_copy_function_set_bind: ?*const fn (copy_function: duckdb_copy_function, bind: duckdb_copy_function_bind_t) callconv(.c) void = null,
+    duckdb_copy_function_bind_set_error: ?*const fn (info: duckdb_copy_function_bind_info, @"error": [*c]const u8) callconv(.c) void = null,
+    duckdb_copy_function_bind_get_extra_info: ?*const fn (info: duckdb_copy_function_bind_info) callconv(.c) ?*anyopaque = null,
+    duckdb_copy_function_bind_get_client_context: ?*const fn (info: duckdb_copy_function_bind_info) callconv(.c) duckdb_client_context = null,
+    duckdb_copy_function_bind_get_column_count: ?*const fn (info: duckdb_copy_function_bind_info) callconv(.c) idx_t = null,
+    duckdb_copy_function_bind_get_column_type: ?*const fn (info: duckdb_copy_function_bind_info, col_idx: idx_t) callconv(.c) duckdb_logical_type = null,
+    duckdb_copy_function_bind_get_options: ?*const fn (info: duckdb_copy_function_bind_info) callconv(.c) duckdb_value = null,
+    duckdb_copy_function_bind_set_bind_data: ?*const fn (info: duckdb_copy_function_bind_info, bind_data: ?*anyopaque, destructor: duckdb_delete_callback_t) callconv(.c) void = null,
+    duckdb_copy_function_set_global_init: ?*const fn (copy_function: duckdb_copy_function, init: duckdb_copy_function_global_init_t) callconv(.c) void = null,
+    duckdb_copy_function_global_init_set_error: ?*const fn (info: duckdb_copy_function_global_init_info, @"error": [*c]const u8) callconv(.c) void = null,
+    duckdb_copy_function_global_init_get_extra_info: ?*const fn (info: duckdb_copy_function_global_init_info) callconv(.c) ?*anyopaque = null,
+    duckdb_copy_function_global_init_get_client_context: ?*const fn (info: duckdb_copy_function_global_init_info) callconv(.c) duckdb_client_context = null,
+    duckdb_copy_function_global_init_get_bind_data: ?*const fn (info: duckdb_copy_function_global_init_info) callconv(.c) ?*anyopaque = null,
+    duckdb_copy_function_global_init_set_global_state: ?*const fn (info: duckdb_copy_function_global_init_info, global_state: ?*anyopaque, destructor: duckdb_delete_callback_t) callconv(.c) void = null,
+    duckdb_copy_function_global_init_get_file_path: ?*const fn (info: duckdb_copy_function_global_init_info) callconv(.c) [*c]const u8 = null,
+    duckdb_copy_function_set_sink: ?*const fn (copy_function: duckdb_copy_function, function: duckdb_copy_function_sink_t) callconv(.c) void = null,
+    duckdb_copy_function_sink_set_error: ?*const fn (info: duckdb_copy_function_sink_info, @"error": [*c]const u8) callconv(.c) void = null,
+    duckdb_copy_function_sink_get_extra_info: ?*const fn (info: duckdb_copy_function_sink_info) callconv(.c) ?*anyopaque = null,
+    duckdb_copy_function_sink_get_client_context: ?*const fn (info: duckdb_copy_function_sink_info) callconv(.c) duckdb_client_context = null,
+    duckdb_copy_function_sink_get_bind_data: ?*const fn (info: duckdb_copy_function_sink_info) callconv(.c) ?*anyopaque = null,
+    duckdb_copy_function_sink_get_global_state: ?*const fn (info: duckdb_copy_function_sink_info) callconv(.c) ?*anyopaque = null,
+    duckdb_copy_function_set_finalize: ?*const fn (copy_function: duckdb_copy_function, finalize: duckdb_copy_function_finalize_t) callconv(.c) void = null,
+    duckdb_copy_function_finalize_set_error: ?*const fn (info: duckdb_copy_function_finalize_info, @"error": [*c]const u8) callconv(.c) void = null,
+    duckdb_copy_function_finalize_get_extra_info: ?*const fn (info: duckdb_copy_function_finalize_info) callconv(.c) ?*anyopaque = null,
+    duckdb_copy_function_finalize_get_client_context: ?*const fn (info: duckdb_copy_function_finalize_info) callconv(.c) duckdb_client_context = null,
+    duckdb_copy_function_finalize_get_bind_data: ?*const fn (info: duckdb_copy_function_finalize_info) callconv(.c) ?*anyopaque = null,
+    duckdb_copy_function_finalize_get_global_state: ?*const fn (info: duckdb_copy_function_finalize_info) callconv(.c) ?*anyopaque = null,
+    duckdb_copy_function_set_copy_from_function: ?*const fn (copy_function: duckdb_copy_function, table_function: duckdb_table_function) callconv(.c) void = null,
+    duckdb_table_function_bind_get_result_column_count: ?*const fn (info: duckdb_bind_info) callconv(.c) idx_t = null,
+    duckdb_table_function_bind_get_result_column_name: ?*const fn (info: duckdb_bind_info, col_idx: idx_t) callconv(.c) [*c]const u8 = null,
+    duckdb_table_function_bind_get_result_column_type: ?*const fn (info: duckdb_bind_info, col_idx: idx_t) callconv(.c) duckdb_logical_type = null,
+    duckdb_create_error_data: ?*const fn (@"type": duckdb_error_type, message: [*c]const u8) callconv(.c) duckdb_error_data = null,
+    duckdb_destroy_error_data: ?*const fn (error_data: [*c]duckdb_error_data) callconv(.c) void = null,
+    duckdb_error_data_error_type: ?*const fn (error_data: duckdb_error_data) callconv(.c) duckdb_error_type = null,
+    duckdb_error_data_message: ?*const fn (error_data: duckdb_error_data) callconv(.c) [*c]const u8 = null,
+    duckdb_error_data_has_error: ?*const fn (error_data: duckdb_error_data) callconv(.c) bool = null,
+    duckdb_destroy_expression: ?*const fn (expr: [*c]duckdb_expression) callconv(.c) void = null,
+    duckdb_expression_return_type: ?*const fn (expr: duckdb_expression) callconv(.c) duckdb_logical_type = null,
+    duckdb_expression_is_foldable: ?*const fn (expr: duckdb_expression) callconv(.c) bool = null,
+    duckdb_expression_fold: ?*const fn (context: duckdb_client_context, expr: duckdb_expression, out_value: [*c]duckdb_value) callconv(.c) duckdb_error_data = null,
+    duckdb_client_context_get_file_system: ?*const fn (context: duckdb_client_context) callconv(.c) duckdb_file_system = null,
+    duckdb_destroy_file_system: ?*const fn (file_system: [*c]duckdb_file_system) callconv(.c) void = null,
+    duckdb_file_system_open: ?*const fn (file_system: duckdb_file_system, path: [*c]const u8, options: duckdb_file_open_options, out_file: [*c]duckdb_file_handle) callconv(.c) duckdb_state = null,
+    duckdb_file_system_error_data: ?*const fn (file_system: duckdb_file_system) callconv(.c) duckdb_error_data = null,
+    duckdb_create_file_open_options: ?*const fn () callconv(.c) duckdb_file_open_options = null,
+    duckdb_file_open_options_set_flag: ?*const fn (options: duckdb_file_open_options, flag: duckdb_file_flag, value: bool) callconv(.c) duckdb_state = null,
+    duckdb_destroy_file_open_options: ?*const fn (options: [*c]duckdb_file_open_options) callconv(.c) void = null,
+    duckdb_destroy_file_handle: ?*const fn (file_handle: [*c]duckdb_file_handle) callconv(.c) void = null,
+    duckdb_file_handle_error_data: ?*const fn (file_handle: duckdb_file_handle) callconv(.c) duckdb_error_data = null,
+    duckdb_file_handle_close: ?*const fn (file_handle: duckdb_file_handle) callconv(.c) duckdb_state = null,
+    duckdb_file_handle_read: ?*const fn (file_handle: duckdb_file_handle, buffer: ?*anyopaque, size: i64) callconv(.c) i64 = null,
+    duckdb_file_handle_write: ?*const fn (file_handle: duckdb_file_handle, buffer: ?*const anyopaque, size: i64) callconv(.c) i64 = null,
+    duckdb_file_handle_seek: ?*const fn (file_handle: duckdb_file_handle, position: i64) callconv(.c) duckdb_state = null,
+    duckdb_file_handle_tell: ?*const fn (file_handle: duckdb_file_handle) callconv(.c) i64 = null,
+    duckdb_file_handle_sync: ?*const fn (file_handle: duckdb_file_handle) callconv(.c) duckdb_state = null,
+    duckdb_file_handle_size: ?*const fn (file_handle: duckdb_file_handle) callconv(.c) i64 = null,
+    duckdb_geometry_type_get_crs: ?*const fn (@"type": duckdb_logical_type) callconv(.c) [*c]u8 = null,
+    duckdb_create_log_storage: ?*const fn () callconv(.c) duckdb_log_storage = null,
+    duckdb_destroy_log_storage: ?*const fn (log_storage: [*c]duckdb_log_storage) callconv(.c) void = null,
+    duckdb_log_storage_set_write_log_entry: ?*const fn (log_storage: duckdb_log_storage, function: duckdb_logger_write_log_entry_t) callconv(.c) void = null,
+    duckdb_log_storage_set_extra_data: ?*const fn (log_storage: duckdb_log_storage, extra_data: ?*anyopaque, delete_callback: duckdb_delete_callback_t) callconv(.c) void = null,
+    duckdb_log_storage_set_name: ?*const fn (log_storage: duckdb_log_storage, name: [*c]const u8) callconv(.c) void = null,
+    duckdb_register_log_storage: ?*const fn (database: duckdb_database, log_storage: duckdb_log_storage) callconv(.c) duckdb_state = null,
+    duckdb_client_context_get_connection_id: ?*const fn (context: duckdb_client_context) callconv(.c) idx_t = null,
+    duckdb_destroy_client_context: ?*const fn (context: [*c]duckdb_client_context) callconv(.c) void = null,
+    duckdb_connection_get_client_context: ?*const fn (connection: duckdb_connection, out_context: [*c]duckdb_client_context) callconv(.c) void = null,
+    duckdb_get_table_names: ?*const fn (connection: duckdb_connection, query: [*c]const u8, qualified: bool) callconv(.c) duckdb_value = null,
+    duckdb_connection_get_arrow_options: ?*const fn (connection: duckdb_connection, out_arrow_options: [*c]duckdb_arrow_options) callconv(.c) void = null,
+    duckdb_destroy_arrow_options: ?*const fn (arrow_options: [*c]duckdb_arrow_options) callconv(.c) void = null,
+    duckdb_prepared_statement_column_count: ?*const fn (prepared_statement: duckdb_prepared_statement) callconv(.c) idx_t = null,
+    duckdb_prepared_statement_column_name: ?*const fn (prepared_statement: duckdb_prepared_statement, col_idx: idx_t) callconv(.c) [*c]const u8 = null,
+    duckdb_prepared_statement_column_logical_type: ?*const fn (prepared_statement: duckdb_prepared_statement, col_idx: idx_t) callconv(.c) duckdb_logical_type = null,
+    duckdb_prepared_statement_column_type: ?*const fn (prepared_statement: duckdb_prepared_statement, col_idx: idx_t) callconv(.c) duckdb_type = null,
+    duckdb_result_get_arrow_options: ?*const fn (result: [*c]duckdb_result) callconv(.c) duckdb_arrow_options = null,
+    duckdb_scalar_function_set_bind: ?*const fn (scalar_function: duckdb_scalar_function, bind: duckdb_scalar_function_bind_t) callconv(.c) void = null,
+    duckdb_scalar_function_bind_set_error: ?*const fn (info: duckdb_bind_info, @"error": [*c]const u8) callconv(.c) void = null,
+    duckdb_scalar_function_get_client_context: ?*const fn (info: duckdb_bind_info, out_context: [*c]duckdb_client_context) callconv(.c) void = null,
+    duckdb_scalar_function_set_bind_data: ?*const fn (info: duckdb_bind_info, bind_data: ?*anyopaque, destroy: duckdb_delete_callback_t) callconv(.c) void = null,
+    duckdb_scalar_function_get_bind_data: ?*const fn (info: duckdb_function_info) callconv(.c) ?*anyopaque = null,
+    duckdb_scalar_function_bind_get_extra_info: ?*const fn (info: duckdb_bind_info) callconv(.c) ?*anyopaque = null,
+    duckdb_scalar_function_bind_get_argument_count: ?*const fn (info: duckdb_bind_info) callconv(.c) idx_t = null,
+    duckdb_scalar_function_bind_get_argument: ?*const fn (info: duckdb_bind_info, index: idx_t) callconv(.c) duckdb_expression = null,
+    duckdb_scalar_function_set_bind_data_copy: ?*const fn (info: duckdb_bind_info, copy: duckdb_copy_callback_t) callconv(.c) void = null,
+    duckdb_scalar_function_get_state: ?*const fn (info: duckdb_function_info) callconv(.c) ?*anyopaque = null,
+    duckdb_scalar_function_set_init: ?*const fn (scalar_function: duckdb_scalar_function, init: duckdb_scalar_function_init_t) callconv(.c) void = null,
+    duckdb_scalar_function_init_set_error: ?*const fn (info: duckdb_init_info, @"error": [*c]const u8) callconv(.c) void = null,
+    duckdb_scalar_function_init_set_state: ?*const fn (info: duckdb_init_info, state: ?*anyopaque, destroy: duckdb_delete_callback_t) callconv(.c) void = null,
+    duckdb_scalar_function_init_get_client_context: ?*const fn (info: duckdb_init_info, out_context: [*c]duckdb_client_context) callconv(.c) void = null,
+    duckdb_scalar_function_init_get_bind_data: ?*const fn (info: duckdb_init_info) callconv(.c) ?*anyopaque = null,
+    duckdb_scalar_function_init_get_extra_info: ?*const fn (info: duckdb_init_info) callconv(.c) ?*anyopaque = null,
+    duckdb_value_to_string: ?*const fn (value: duckdb_value) callconv(.c) [*c]u8 = null,
+    duckdb_valid_utf8_check: ?*const fn (str: [*c]const u8, len: idx_t) callconv(.c) duckdb_error_data = null,
+    duckdb_table_description_get_column_count: ?*const fn (table_description: duckdb_table_description) callconv(.c) idx_t = null,
+    duckdb_table_description_get_column_type: ?*const fn (table_description: duckdb_table_description, index: idx_t) callconv(.c) duckdb_logical_type = null,
+    duckdb_table_function_get_client_context: ?*const fn (info: duckdb_bind_info, out_context: [*c]duckdb_client_context) callconv(.c) void = null,
+    duckdb_create_map_value: ?*const fn (map_type: duckdb_logical_type, keys: [*c]duckdb_value, values: [*c]duckdb_value, entry_count: idx_t) callconv(.c) duckdb_value = null,
+    duckdb_create_union_value: ?*const fn (union_type: duckdb_logical_type, tag_index: idx_t, value: duckdb_value) callconv(.c) duckdb_value = null,
+    duckdb_create_time_ns: ?*const fn (input: duckdb_time_ns) callconv(.c) duckdb_value = null,
+    duckdb_get_time_ns: ?*const fn (val: duckdb_value) callconv(.c) duckdb_time_ns = null,
+    duckdb_create_vector: ?*const fn (@"type": duckdb_logical_type, capacity: idx_t) callconv(.c) duckdb_vector = null,
+    duckdb_destroy_vector: ?*const fn (vector: [*c]duckdb_vector) callconv(.c) void = null,
+    duckdb_slice_vector: ?*const fn (vector: duckdb_vector, sel: duckdb_selection_vector, len: idx_t) callconv(.c) void = null,
+    duckdb_vector_reference_value: ?*const fn (vector: duckdb_vector, value: duckdb_value) callconv(.c) void = null,
+    duckdb_vector_reference_vector: ?*const fn (to_vector: duckdb_vector, from_vector: duckdb_vector) callconv(.c) void = null,
+    duckdb_create_selection_vector: ?*const fn (size: idx_t) callconv(.c) duckdb_selection_vector = null,
+    duckdb_destroy_selection_vector: ?*const fn (sel: duckdb_selection_vector) callconv(.c) void = null,
+    duckdb_selection_vector_get_data_ptr: ?*const fn (sel: duckdb_selection_vector) callconv(.c) [*c]sel_t = null,
+    duckdb_vector_copy_sel: ?*const fn (src: duckdb_vector, dst: duckdb_vector, sel: duckdb_selection_vector, src_count: idx_t, src_offset: idx_t, dst_offset: idx_t) callconv(.c) void = null,
+    duckdb_unsafe_vector_assign_string_element_len: ?*const fn (vector: duckdb_vector, index: idx_t, str: [*c]const u8, str_len: idx_t) callconv(.c) void = null,
 };
 
 pub const __VERSION__ = "Aro aro-zig";
@@ -1919,11 +2608,53 @@ pub inline fn __building_module(x: anytype) @TypeOf(@as(c_int, 0)) {
     _ = &x;
     return @as(c_int, 0);
 }
+pub const TARGET_OS_WIN32 = @as(c_int, 0);
+pub const TARGET_OS_WINDOWS = @as(c_int, 0);
+pub const TARGET_OS_LINUX = @as(c_int, 0);
+pub const TARGET_OS_UNIX = @as(c_int, 0);
+pub const TARGET_OS_MAC = @as(c_int, 1);
+pub const TARGET_OS_OSX = @as(c_int, 1);
+pub const TARGET_OS_IPHONE = @as(c_int, 0);
+pub const TARGET_OS_IOS = @as(c_int, 0);
+pub const TARGET_OS_TV = @as(c_int, 0);
+pub const TARGET_OS_WATCH = @as(c_int, 0);
+pub const TARGET_OS_VISION = @as(c_int, 0);
+pub const TARGET_OS_DRIVERKIT = @as(c_int, 0);
+pub const TARGET_OS_MACCATALYST = @as(c_int, 0);
+pub const TARGET_OS_SIMULATOR = @as(c_int, 0);
+pub const TARGET_OS_EMBEDDED = @as(c_int, 0);
+pub const TARGET_OS_NANO = @as(c_int, 0);
+pub const TARGET_IPHONE_SIMULATOR = @as(c_int, 0);
+pub const TARGET_OS_UIKITFORMAC = @as(c_int, 0);
+pub const TARGET_OS_UEFI = @as(c_int, 0);
 pub const __APPLE__ = @as(c_int, 1);
 pub const __APPLE_CC__ = @as(c_int, 6000);
-pub const __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ = __helpers.promoteIntLiteral(c_int, 260400, .decimal);
-pub const __ENVIRONMENT_OS_VERSION_MIN_REQUIRED__ = __helpers.promoteIntLiteral(c_int, 260400, .decimal);
+pub const __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ = __helpers.promoteIntLiteral(c_int, 270201, .decimal);
+pub const __ENVIRONMENT_OS_VERSION_MIN_REQUIRED__ = __helpers.promoteIntLiteral(c_int, 270201, .decimal);
 pub const __aarch64__ = @as(c_int, 1);
+pub const __ARM_64BIT_STATE = @as(c_int, 1);
+pub const __ARM_ARCH_ISA_A64 = @as(c_int, 1);
+pub const __ARM_FEATURE_CLZ = @as(c_int, 1);
+pub const __ARM_FEATURE_FMA = @as(c_int, 1);
+pub const __ARM_FEATURE_LDREX = @as(c_int, 0xf);
+pub const __ARM_FEATURE_IDIV = @as(c_int, 1);
+pub const __ARM_FEATURE_DIV = @as(c_int, 1);
+pub const __ARM_STATE_ZA = @as(c_int, 1);
+pub const __ARM_STATE_ZT0 = @as(c_int, 1);
+pub const __ARM_ALIGN_MAX_STACK_PWR = @as(c_int, 4);
+pub const __ARM_FEATURE_NUMERIC_MAXMIN = @as(c_int, 1);
+pub const __ARM_FEATURE_DIRECTED_ROUNDING = @as(c_int, 1);
+pub inline fn __ARM_ACLE_VERSION(year: anytype, quarter: anytype, patch: anytype) @TypeOf(((@as(c_int, 100) * year) + (@as(c_int, 10) * quarter)) + patch) {
+    _ = &year;
+    _ = &quarter;
+    _ = &patch;
+    return ((@as(c_int, 100) * year) + (@as(c_int, 10) * quarter)) + patch;
+}
+pub const __ARM_ACLE = __helpers.promoteIntLiteral(c_int, 202420, .decimal);
+pub const __ARM_ARCH = @as(c_int, 8);
+pub const __ARM_ARCH_PROFILE = 'A';
+pub const __ARM_FEATURE_COMPLEX = @as(c_int, 1);
+pub const __ARM_FEATURE_JCVT = @as(c_int, 1);
 pub const __AARCH64EL__ = @as(c_int, 1);
 pub const __AARCH64_SIMD__ = @as(c_int, 1);
 pub const __ARM64_ARCH_8__ = @as(c_int, 1);
@@ -1954,6 +2685,8 @@ pub const __ARM_FEATURE_MATMUL_INT8 = @as(c_int, 1);
 pub const __ARM_FEATURE_ATOMICS = @as(c_int, 1);
 pub const __ARM_FEATURE_SVE_MATMUL_INT8 = @as(c_int, 1);
 pub const __ARM_FEATURE_FP16_FML = @as(c_int, 1);
+pub const __ARM_SIZEOF_MINIMAL_ENUM = @as(c_int, 4);
+pub const __ARM_SIZEOF_WCHAR_T = @as(c_int, 4);
 pub const _LP64 = @as(c_int, 1);
 pub const __LP64__ = @as(c_int, 1);
 pub const __ORDER_LITTLE_ENDIAN__ = @as(c_int, 1234);
@@ -1962,9 +2695,12 @@ pub const __ORDER_PDP_ENDIAN__ = @as(c_int, 3412);
 pub const __BYTE_ORDER__ = __ORDER_LITTLE_ENDIAN__;
 pub const __LITTLE_ENDIAN__ = @as(c_int, 1);
 pub const __MACH__ = @as(c_int, 1);
-pub const __nonnull = @compileError("unable to translate C expr: unexpected token '_Nonnull'"); // <builtin>:64:9
-pub const __null_unspecified = @compileError("unable to translate C expr: unexpected token '_Null_unspecified'"); // <builtin>:65:9
-pub const __nullable = @compileError("unable to translate C expr: unexpected token '_Nullable'"); // <builtin>:66:9
+pub const __nonnull = @compileError("unable to translate C expr: unexpected token '_Nonnull'");
+// <builtin>:103:9
+pub const __null_unspecified = @compileError("unable to translate C expr: unexpected token '_Null_unspecified'");
+// <builtin>:104:9
+pub const __nullable = @compileError("unable to translate C expr: unexpected token '_Nullable'");
+// <builtin>:105:9
 pub const __ATOMIC_RELAXED = @as(c_int, 0);
 pub const __ATOMIC_CONSUME = @as(c_int, 1);
 pub const __ATOMIC_ACQUIRE = @as(c_int, 2);
@@ -2029,10 +2765,12 @@ pub const __SIZEOF_INT128__ = @as(c_int, 16);
 pub const __INTPTR_TYPE__ = c_long;
 pub const __UINTPTR_TYPE__ = c_ulong;
 pub const __INTMAX_TYPE__ = c_long;
-pub const __INTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `L`"); // <builtin>:131:9
+pub const __INTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `L`");
+// <builtin>:170:9
 pub const __INTMAX_C = __helpers.L_SUFFIX;
 pub const __UINTMAX_TYPE__ = c_ulong;
-pub const __UINTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `UL`"); // <builtin>:134:9
+pub const __UINTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `UL`");
+// <builtin>:173:9
 pub const __UINTMAX_C = __helpers.UL_SUFFIX;
 pub const __PTRDIFF_TYPE__ = c_long;
 pub const __SIZE_TYPE__ = c_ulong;
@@ -2067,7 +2805,8 @@ pub inline fn __INT32_C(c: anytype) @TypeOf(c) {
 pub const __INT64_TYPE__ = c_longlong;
 pub const __INT64_FMTd__ = "lld";
 pub const __INT64_FMTi__ = "lli";
-pub const __INT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `LL`"); // <builtin>:160:9
+pub const __INT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `LL`");
+// <builtin>:199:9
 pub const __INT64_C = __helpers.LL_SUFFIX;
 pub const __UINT8_TYPE__ = u8;
 pub const __UINT8_FMTo__ = "hho";
@@ -2098,7 +2837,8 @@ pub const __UINT32_FMTo__ = "o";
 pub const __UINT32_FMTu__ = "u";
 pub const __UINT32_FMTx__ = "x";
 pub const __UINT32_FMTX__ = "X";
-pub const __UINT32_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `U`"); // <builtin>:185:9
+pub const __UINT32_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `U`");
+// <builtin>:224:9
 pub const __UINT32_C = __helpers.U_SUFFIX;
 pub const __UINT32_MAX__ = __helpers.promoteIntLiteral(c_uint, 4294967295, .decimal);
 pub const __INT32_MAX__ = __helpers.promoteIntLiteral(c_int, 2147483647, .decimal);
@@ -2107,7 +2847,8 @@ pub const __UINT64_FMTo__ = "llo";
 pub const __UINT64_FMTu__ = "llu";
 pub const __UINT64_FMTx__ = "llx";
 pub const __UINT64_FMTX__ = "llX";
-pub const __UINT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `ULL`"); // <builtin>:194:9
+pub const __UINT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `ULL`");
+// <builtin>:233:9
 pub const __UINT64_C = __helpers.ULL_SUFFIX;
 pub const __UINT64_MAX__ = @as(c_ulonglong, 18446744073709551615);
 pub const __INT64_MAX__ = @as(c_longlong, 9223372036854775807);
@@ -2260,8 +3001,35 @@ pub const __FLT_RADIX__ = @as(c_int, 2);
 pub const __DECIMAL_DIG__ = __LDBL_DECIMAL_DIG__;
 pub const __pic__ = @as(c_int, 2);
 pub const __PIC__ = @as(c_int, 2);
-pub const DUCKDB_API = "";
-pub const DUCKDB_EXTENSION_API = @compileError("unable to translate macro: undefined identifier `visibility`"); // extension-template-c/duckdb_capi/duckdb.h:46:9
+pub const __BLOCKS__ = @as(c_int, 1);
+pub const DUCKDB_EXTENSION_EXTERN_C_GUARD_OPEN = "";
+pub const DUCKDB_EXTENSION_EXTERN_C_GUARD_CLOSE = "";
+pub const DUCKDB_EXTENSION_GLUE_HELPER = @compileError("unable to translate C expr: unexpected token '##'");
+// duckdb_capi/duckdb_extension.h:30:9
+pub inline fn DUCKDB_EXTENSION_GLUE(x: anytype, y: anytype) @TypeOf(DUCKDB_EXTENSION_GLUE_HELPER(x, y)) {
+    _ = &x;
+    _ = &y;
+    return DUCKDB_EXTENSION_GLUE_HELPER(x, y);
+}
+pub const DUCKDB_EXTENSION_STR_HELPER = @compileError("unable to translate C expr: unexpected token ''");
+// duckdb_capi/duckdb_extension.h:32:9
+pub inline fn DUCKDB_EXTENSION_STR(x: anytype) @TypeOf(DUCKDB_EXTENSION_STR_HELPER(x)) {
+    _ = &x;
+    return DUCKDB_EXTENSION_STR_HELPER(x);
+}
+pub inline fn DUCKDB_EXTENSION_SEMVER_STRING(major: anytype, minor: anytype, patch: anytype) @TypeOf("v" ++ DUCKDB_EXTENSION_STR_HELPER(major) ++ "." ++ DUCKDB_EXTENSION_STR_HELPER(minor) ++ "." ++ DUCKDB_EXTENSION_STR_HELPER(patch)) {
+    _ = &major;
+    _ = &minor;
+    _ = &patch;
+    return "v" ++ DUCKDB_EXTENSION_STR_HELPER(major) ++ "." ++ DUCKDB_EXTENSION_STR_HELPER(minor) ++ "." ++ DUCKDB_EXTENSION_STR_HELPER(patch);
+}
+pub const DUCKDB_EXTENSION_API_VERSION_MAJOR = @as(c_int, 1);
+pub const DUCKDB_EXTENSION_API_VERSION_MINOR = @as(c_int, 5);
+pub const DUCKDB_EXTENSION_API_VERSION_PATCH = @as(c_int, 6);
+pub const DUCKDB_EXTENSION_API_VERSION_STRING = DUCKDB_EXTENSION_SEMVER_STRING(DUCKDB_EXTENSION_API_VERSION_MAJOR, DUCKDB_EXTENSION_API_VERSION_MINOR, DUCKDB_EXTENSION_API_VERSION_PATCH);
+pub const DUCKDB_API_VERSION_MAJOR = DUCKDB_EXTENSION_API_VERSION_MAJOR;
+pub const DUCKDB_API_VERSION_MINOR = DUCKDB_EXTENSION_API_VERSION_MINOR;
+pub const DUCKDB_API_VERSION_PATCH = DUCKDB_EXTENSION_API_VERSION_PATCH;
 pub const @"bool" = bool;
 pub const @"true" = @as(c_int, 1);
 pub const @"false" = @as(c_int, 0);
@@ -2289,43 +3057,65 @@ pub inline fn __P(protos: anytype) @TypeOf(protos) {
     _ = &protos;
     return protos;
 }
-pub const __CONCAT = @compileError("unable to translate C expr: unexpected token '##'"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:116:9
-pub const __STRING = @compileError("unable to translate C expr: unexpected token ''"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:117:9
-pub const __const = @compileError("unable to translate C expr: unexpected token 'const'"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:119:9
+pub const __CONCAT = @compileError("unable to translate C expr: unexpected token '##'");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:116:9
+pub const __STRING = @compileError("unable to translate C expr: unexpected token ''");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:117:9
+pub const __const = @compileError("unable to translate C expr: unexpected token 'const'");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:119:9
 pub const __signed = c_int;
-pub const __volatile = @compileError("unable to translate C expr: unexpected token 'volatile'"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:121:9
-pub const __dead2 = @compileError("unable to translate macro: undefined identifier `__noreturn__`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:165:9
-pub const __pure2 = @compileError("unable to translate C expr: unexpected token '__attribute__'"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:166:9
-pub const __stateful_pure = @compileError("unable to translate macro: undefined identifier `__pure__`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:167:9
-pub const __unused = @compileError("unable to translate macro: undefined identifier `__unused__`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:172:9
-pub const __used = @compileError("unable to translate macro: undefined identifier `__used__`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:177:9
-pub const __cold = @compileError("unable to translate macro: undefined identifier `__cold__`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:183:9
-pub const __returns_nonnull = @compileError("unable to translate macro: undefined identifier `returns_nonnull`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:190:9
-pub const __exported = @compileError("unable to translate macro: undefined identifier `__visibility__`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:200:9
-pub const __exported_push = @compileError("unable to translate macro: undefined identifier `_Pragma`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:201:9
-pub const __exported_push_hidden = @compileError("unable to translate macro: undefined identifier `_Pragma`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:203:9
-pub const __exported_pop = @compileError("unable to translate macro: undefined identifier `_Pragma`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:204:9
-pub const __exported_hidden = @compileError("unable to translate macro: undefined identifier `__private_extern__`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:205:9
-pub const __deprecated = @compileError("unable to translate macro: undefined identifier `__deprecated__`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:223:9
-pub const __deprecated_msg = @compileError("unable to translate macro: undefined identifier `__deprecated__`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:229:10
-pub inline fn __deprecated_enum_msg(_msg: anytype) void {
+pub const __volatile = @compileError("unable to translate C expr: unexpected token 'volatile'");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:121:9
+pub const __dead2 = @compileError("unable to translate macro: undefined identifier `__noreturn__`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:165:9
+pub const __pure2 = @compileError("unable to translate C expr: unexpected token '__attribute__'");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:166:9
+pub const __stateful_pure = @compileError("unable to translate macro: undefined identifier `__pure__`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:167:9
+pub const __unused = @compileError("unable to translate macro: undefined identifier `__unused__`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:172:9
+pub const __used = @compileError("unable to translate macro: undefined identifier `__used__`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:177:9
+pub const __cold = @compileError("unable to translate macro: undefined identifier `__cold__`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:183:9
+pub const __returns_nonnull = @compileError("unable to translate macro: undefined identifier `returns_nonnull`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:190:9
+pub const __exported = @compileError("unable to translate macro: undefined identifier `__visibility__`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:200:9
+pub const __exported_push = @compileError("unable to translate macro: undefined identifier `_Pragma`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:201:9
+pub const __exported_push_hidden = @compileError("unable to translate macro: undefined identifier `_Pragma`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:203:9
+pub const __exported_pop = @compileError("unable to translate macro: undefined identifier `_Pragma`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:204:9
+pub const __exported_hidden = @compileError("unable to translate macro: undefined identifier `__private_extern__`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:205:9
+pub const __deprecated = @compileError("unable to translate macro: undefined identifier `__deprecated__`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:223:9
+pub const __deprecated_msg = @compileError("unable to translate macro: undefined identifier `__deprecated__`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:227:10
+pub inline fn __deprecated_enum_msg(_msg: anytype) @TypeOf(__deprecated_msg(_msg)) {
     _ = &_msg;
-    return;
+    return __deprecated_msg(_msg);
 }
 pub inline fn __kpi_deprecated(_msg: anytype) void {
     _ = &_msg;
     return;
 }
-pub const __unavailable = @compileError("unable to translate macro: undefined identifier `__unavailable__`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:244:9
+pub const __unavailable = @compileError("unable to translate macro: undefined identifier `__unavailable__`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:244:9
 pub const __kpi_unavailable = "";
 pub const __kpi_deprecated_arm64_macos_unavailable = "";
 pub const __dead = "";
 pub const __pure = "";
-pub const __restrict = @compileError("unable to translate C expr: unexpected token 'restrict'"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:266:9
+pub const __restrict = @compileError("unable to translate C expr: unexpected token 'restrict'");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:266:9
 pub const __disable_tail_calls = "";
 pub const __not_tail_called = "";
-pub const __result_use_check = @compileError("unable to translate macro: undefined identifier `__warn_unused_result__`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:322:9
-pub const __swift_unavailable = @compileError("unable to translate macro: undefined identifier `__availability__`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:332:9
+pub const __result_use_check = @compileError("unable to translate macro: undefined identifier `__warn_unused_result__`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:322:9
+pub const __swift_unavailable = @compileError("unable to translate macro: undefined identifier `__availability__`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:332:9
 pub inline fn __swift_unavailable_from_async(_msg: anytype) void {
     _ = &_msg;
     return;
@@ -2333,28 +3123,44 @@ pub inline fn __swift_unavailable_from_async(_msg: anytype) void {
 pub const __swift_nonisolated = "";
 pub const __swift_nonisolated_unsafe = "";
 pub const __abortlike = __dead2 ++ __cold;
-pub const __header_inline = @compileError("unable to translate C expr: unexpected token 'extern'"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:383:10
-pub const __header_always_inline = @compileError("unable to translate macro: undefined identifier `__always_inline__`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:392:10
+pub const __header_inline = @compileError("unable to translate C expr: unexpected token 'extern'");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:383:10
+pub const __header_always_inline = @compileError("unable to translate macro: undefined identifier `__always_inline__`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:392:10
 pub const __unreachable_ok_push = "";
 pub const __unreachable_ok_pop = "";
-pub const __printflike = @compileError("unable to translate macro: undefined identifier `__format__`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:429:9
-pub const __printf0like = @compileError("unable to translate macro: undefined identifier `__format__`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:431:9
-pub const __scanflike = @compileError("unable to translate macro: undefined identifier `__format__`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:433:9
-pub const __osloglike = @compileError("unable to translate macro: undefined identifier `__format__`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:435:9
-pub const __IDSTRING = @compileError("unable to translate C expr: unexpected token 'static'"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:438:9
-pub const __COPYRIGHT = @compileError("unable to translate macro: undefined identifier `copyright`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:441:9
-pub const __RCSID = @compileError("unable to translate macro: undefined identifier `rcsid`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:445:9
-pub const __SCCSID = @compileError("unable to translate macro: undefined identifier `sccsid`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:449:9
-pub const __PROJECT_VERSION = @compileError("unable to translate macro: undefined identifier `project_version`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:453:9
+pub const __printflike = @compileError("unable to translate macro: undefined identifier `__format__`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:429:9
+pub const __printf0like = @compileError("unable to translate macro: undefined identifier `__format__`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:431:9
+pub const __scanflike = @compileError("unable to translate macro: undefined identifier `__format__`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:433:9
+pub const __osloglike = @compileError("unable to translate macro: undefined identifier `__format__`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:435:9
+pub const __IDSTRING = @compileError("unable to translate C expr: unexpected token 'static'");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:438:9
+pub const __COPYRIGHT = @compileError("unable to translate macro: undefined identifier `copyright`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:441:9
+pub const __RCSID = @compileError("unable to translate macro: undefined identifier `rcsid`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:445:9
+pub const __SCCSID = @compileError("unable to translate macro: undefined identifier `sccsid`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:449:9
+pub const __PROJECT_VERSION = @compileError("unable to translate macro: undefined identifier `project_version`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:453:9
 pub inline fn __FBSDID(s: anytype) void {
     _ = &s;
     return;
 }
-pub const __DECONST = @compileError("unable to translate C expr: unexpected token 'const'"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:462:9
-pub const __DEVOLATILE = @compileError("unable to translate C expr: unexpected token 'volatile'"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:466:9
-pub const __DEQUALIFY = @compileError("unable to translate C expr: unexpected token 'const'"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:470:9
-pub const __alloc_align = @compileError("unable to translate macro: undefined identifier `alloc_align`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:479:9
-pub const __alloc_size = @compileError("unable to translate macro: undefined identifier `alloc_size`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:500:9
+pub const __DECONST = @compileError("unable to translate C expr: unexpected token 'const'");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:462:9
+pub const __DEVOLATILE = @compileError("unable to translate C expr: unexpected token 'volatile'");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:466:9
+pub const __DEQUALIFY = @compileError("unable to translate C expr: unexpected token 'const'");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:470:9
+pub const __alloc_align = @compileError("unable to translate macro: undefined identifier `alloc_align`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:479:9
+pub const __alloc_size = @compileError("unable to translate macro: undefined identifier `alloc_size`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:500:9
 pub const __has_safe_buffers = @as(c_int, 0);
 pub const __unsafe_buffer_usage = "";
 pub const __unsafe_buffer_usage_begin = "";
@@ -2371,18 +3177,30 @@ pub const __DARWIN_SUF_64_BIT_INO_T = "";
 pub const __DARWIN_SUF_1050 = "";
 pub const __DARWIN_SUF_NON_CANCELABLE = "";
 pub const __DARWIN_SUF_EXTSN = "$DARWIN_EXTSN";
-pub const __DARWIN_ALIAS = @compileError("unable to translate C expr: unexpected token '__asm'"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:790:9
-pub const __DARWIN_ALIAS_C = @compileError("unable to translate C expr: unexpected token '__asm'"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:791:9
-pub const __DARWIN_ALIAS_I = @compileError("unable to translate C expr: unexpected token '__asm'"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:792:9
-pub const __DARWIN_NOCANCEL = @compileError("unable to translate C expr: unexpected token '__asm'"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:793:9
-pub const __DARWIN_INODE64 = @compileError("unable to translate C expr: unexpected token '__asm'"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:794:9
-pub const __DARWIN_1050 = @compileError("unable to translate C expr: unexpected token '__asm'"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:796:9
-pub const __DARWIN_1050ALIAS = @compileError("unable to translate C expr: unexpected token '__asm'"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:797:9
-pub const __DARWIN_1050ALIAS_C = @compileError("unable to translate C expr: unexpected token '__asm'"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:798:9
-pub const __DARWIN_1050ALIAS_I = @compileError("unable to translate C expr: unexpected token '__asm'"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:799:9
-pub const __DARWIN_1050INODE64 = @compileError("unable to translate C expr: unexpected token '__asm'"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:800:9
-pub const __DARWIN_EXTSN = @compileError("unable to translate C expr: unexpected token '__asm'"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:802:9
-pub const __DARWIN_EXTSN_C = @compileError("unable to translate C expr: unexpected token '__asm'"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:803:9
+pub const __DARWIN_ALIAS = @compileError("unable to translate C expr: unexpected token '__asm'");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:790:9
+pub const __DARWIN_ALIAS_C = @compileError("unable to translate C expr: unexpected token '__asm'");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:791:9
+pub const __DARWIN_ALIAS_I = @compileError("unable to translate C expr: unexpected token '__asm'");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:792:9
+pub const __DARWIN_NOCANCEL = @compileError("unable to translate C expr: unexpected token '__asm'");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:793:9
+pub const __DARWIN_INODE64 = @compileError("unable to translate C expr: unexpected token '__asm'");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:794:9
+pub const __DARWIN_1050 = @compileError("unable to translate C expr: unexpected token '__asm'");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:796:9
+pub const __DARWIN_1050ALIAS = @compileError("unable to translate C expr: unexpected token '__asm'");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:797:9
+pub const __DARWIN_1050ALIAS_C = @compileError("unable to translate C expr: unexpected token '__asm'");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:798:9
+pub const __DARWIN_1050ALIAS_I = @compileError("unable to translate C expr: unexpected token '__asm'");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:799:9
+pub const __DARWIN_1050INODE64 = @compileError("unable to translate C expr: unexpected token '__asm'");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:800:9
+pub const __DARWIN_EXTSN = @compileError("unable to translate C expr: unexpected token '__asm'");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:802:9
+pub const __DARWIN_EXTSN_C = @compileError("unable to translate C expr: unexpected token '__asm'");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:803:9
 pub inline fn __DARWIN_ALIAS_STARTING_IPHONE___IPHONE_2_0(x: anytype) void {
     _ = &x;
     return;
@@ -2747,6 +3565,34 @@ pub inline fn __DARWIN_ALIAS_STARTING_IPHONE___IPHONE_26_2(x: anytype) void {
     _ = &x;
     return;
 }
+pub inline fn __DARWIN_ALIAS_STARTING_IPHONE___IPHONE_26_3(x: anytype) void {
+    _ = &x;
+    return;
+}
+pub inline fn __DARWIN_ALIAS_STARTING_IPHONE___IPHONE_26_4(x: anytype) void {
+    _ = &x;
+    return;
+}
+pub inline fn __DARWIN_ALIAS_STARTING_IPHONE___IPHONE_26_5(x: anytype) void {
+    _ = &x;
+    return;
+}
+pub inline fn __DARWIN_ALIAS_STARTING_IPHONE___IPHONE_26_6(x: anytype) void {
+    _ = &x;
+    return;
+}
+pub inline fn __DARWIN_ALIAS_STARTING_IPHONE___IPHONE_27_0(x: anytype) void {
+    _ = &x;
+    return;
+}
+pub inline fn __DARWIN_ALIAS_STARTING_IPHONE___IPHONE_27_1(x: anytype) void {
+    _ = &x;
+    return;
+}
+pub inline fn __DARWIN_ALIAS_STARTING_IPHONE___IPHONE_27_2(x: anytype) void {
+    _ = &x;
+    return;
+}
 pub inline fn __DARWIN_ALIAS_STARTING_MAC___MAC_10_0(x: anytype) @TypeOf(x) {
     _ = &x;
     return x;
@@ -3047,7 +3893,32 @@ pub inline fn __DARWIN_ALIAS_STARTING_MAC___MAC_26_2(x: anytype) @TypeOf(x) {
     _ = &x;
     return x;
 }
-pub const __DARWIN_ALIAS_STARTING = @compileError("unable to translate macro: undefined identifier `__DARWIN_ALIAS_STARTING_MAC_`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:813:9
+pub inline fn __DARWIN_ALIAS_STARTING_MAC___MAC_26_3(x: anytype) @TypeOf(x) {
+    _ = &x;
+    return x;
+}
+pub inline fn __DARWIN_ALIAS_STARTING_MAC___MAC_26_4(x: anytype) @TypeOf(x) {
+    _ = &x;
+    return x;
+}
+pub inline fn __DARWIN_ALIAS_STARTING_MAC___MAC_26_5(x: anytype) @TypeOf(x) {
+    _ = &x;
+    return x;
+}
+pub inline fn __DARWIN_ALIAS_STARTING_MAC___MAC_26_6(x: anytype) @TypeOf(x) {
+    _ = &x;
+    return x;
+}
+pub inline fn __DARWIN_ALIAS_STARTING_MAC___MAC_27_0(x: anytype) @TypeOf(x) {
+    _ = &x;
+    return x;
+}
+pub inline fn __DARWIN_ALIAS_STARTING_MAC___MAC_27_2(x: anytype) @TypeOf(x) {
+    _ = &x;
+    return x;
+}
+pub const __DARWIN_ALIAS_STARTING = @compileError("unable to translate macro: undefined identifier `__DARWIN_ALIAS_STARTING_MAC_`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:813:9
 pub const ___POSIX_C_DEPRECATED_STARTING_198808L = "";
 pub const ___POSIX_C_DEPRECATED_STARTING_199009L = "";
 pub const ___POSIX_C_DEPRECATED_STARTING_199209L = "";
@@ -3055,7 +3926,8 @@ pub const ___POSIX_C_DEPRECATED_STARTING_199309L = "";
 pub const ___POSIX_C_DEPRECATED_STARTING_199506L = "";
 pub const ___POSIX_C_DEPRECATED_STARTING_200112L = "";
 pub const ___POSIX_C_DEPRECATED_STARTING_200809L = "";
-pub const __POSIX_C_DEPRECATED = @compileError("unable to translate macro: undefined identifier `___POSIX_C_DEPRECATED_STARTING_`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:876:9
+pub const __POSIX_C_DEPRECATED = @compileError("unable to translate macro: undefined identifier `___POSIX_C_DEPRECATED_STARTING_`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:876:9
 pub const __DARWIN_C_ANSI = @as(c_long, 0o10000);
 pub const __DARWIN_C_FULL = @as(c_long, 900000);
 pub const __DARWIN_C_LEVEL = __DARWIN_C_FULL;
@@ -3066,8 +3938,10 @@ pub const _DARWIN_FEATURE_ONLY_64_BIT_INODE = @as(c_int, 1);
 pub const _DARWIN_FEATURE_ONLY_VERS_1050 = @as(c_int, 1);
 pub const _DARWIN_FEATURE_ONLY_UNIX_CONFORMANCE = @as(c_int, 1);
 pub const _DARWIN_FEATURE_UNIX_CONFORMANCE = @as(c_int, 3);
-pub const __CAST_AWAY_QUALIFIER = @compileError("unable to translate macro: undefined identifier `_Pragma`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:974:9
-pub const __XNU_PRIVATE_EXTERN = @compileError("unable to translate macro: undefined identifier `visibility`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:988:9
+pub const __CAST_AWAY_QUALIFIER = @compileError("unable to translate macro: undefined identifier `_Pragma`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:974:9
+pub const __XNU_PRIVATE_EXTERN = @compileError("unable to translate macro: undefined identifier `visibility`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:988:9
 pub const __has_ptrcheck = @as(c_int, 0);
 pub const __single = "";
 pub const __unsafe_indexable = "";
@@ -3151,14 +4025,19 @@ pub const __ASSUME_PTR_ABI_SINGLE_BEGIN = __ptrcheck_abi_assume_single();
 pub const __ASSUME_PTR_ABI_SINGLE_END = __ptrcheck_abi_assume_unsafe_indexable();
 pub const __header_indexable = "";
 pub const __header_bidi_indexable = "";
-pub const __compiler_barrier = @compileError("unable to translate C expr: unexpected token '__asm__'"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:1073:9
+pub const __compiler_barrier = @compileError("unable to translate C expr: unexpected token '__asm__'");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:1073:9
 pub const __enum_open = "";
 pub const __enum_closed = "";
 pub const __enum_options = "";
-pub const __enum_decl = @compileError("unable to translate C expr: unexpected token 'typedef'"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:1106:9
-pub const __enum_closed_decl = @compileError("unable to translate C expr: unexpected token 'typedef'"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:1108:9
-pub const __options_decl = @compileError("unable to translate C expr: unexpected token 'typedef'"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:1110:9
-pub const __options_closed_decl = @compileError("unable to translate C expr: unexpected token 'typedef'"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:1112:9
+pub const __enum_decl = @compileError("unable to translate C expr: unexpected token 'typedef'");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:1106:9
+pub const __enum_closed_decl = @compileError("unable to translate C expr: unexpected token 'typedef'");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:1108:9
+pub const __options_decl = @compileError("unable to translate C expr: unexpected token 'typedef'");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:1110:9
+pub const __options_closed_decl = @compileError("unable to translate C expr: unexpected token 'typedef'");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:1112:9
 pub const __kernel_ptr_semantics = "";
 pub const __kernel_data_semantics = "";
 pub const __kernel_dual_semantics = "";
@@ -3177,7 +4056,8 @@ pub const __PTHREAD_COND_SIZE__ = @as(c_int, 40);
 pub const __PTHREAD_ONCE_SIZE__ = @as(c_int, 8);
 pub const __PTHREAD_RWLOCK_SIZE__ = @as(c_int, 192);
 pub const __PTHREAD_RWLOCKATTR_SIZE__ = @as(c_int, 16);
-pub const __offsetof = @compileError("unable to translate macro: undefined identifier `__builtin_offsetof`"); // /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types.h:97:9
+pub const __offsetof = @compileError("unable to translate macro: undefined identifier `__builtin_offsetof`");
+// /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types.h:97:9
 pub const _INTPTR_T = "";
 pub const _UINTPTR_T = "";
 pub const _INTMAX_T = "";
@@ -3262,33 +4142,36 @@ pub const SIG_ATOMIC_MAX = INT32_MAX;
 pub const __STDC_VERSION_STDDEF_H__ = @as(c_long, 202311);
 pub const NULL = __helpers.cast(?*anyopaque, @as(c_int, 0));
 pub const offsetof = @compileError("unable to translate macro: undefined identifier `__builtin_offsetof`");
-pub const DUCKDB_EXTENSION_EXTERN_C_GUARD_OPEN = "";
-pub const DUCKDB_EXTENSION_EXTERN_C_GUARD_CLOSE = "";
-pub const DUCKDB_EXTENSION_GLUE_HELPER = @compileError("unable to translate C expr: unexpected token '##'"); // extension-template-c/duckdb_capi/duckdb_extension.h:32:9
-pub inline fn DUCKDB_EXTENSION_GLUE(x: anytype, y: anytype) @TypeOf(DUCKDB_EXTENSION_GLUE_HELPER(x, y)) {
+// /opt/homebrew/Cellar/zig/0.17.1/lib/zig/compiler/aro/include/stddef.h:18:9
+pub const DUCKDB_C_API = @compileError("unable to translate macro: undefined identifier `visibility`");
+// duckdb_capi/duckdb.h:33:9
+pub const DUCKDB_EXTENSION_API = @compileError("unable to translate macro: undefined identifier `visibility`");
+// duckdb_capi/duckdb.h:49:9
+pub const DUCKDB_DEPRECATED = @compileError("unable to translate macro: undefined identifier `deprecated`");
+// duckdb_capi/duckdb.h:57:9
+pub inline fn DUCKDB_API_VERSION_AT_LEAST(x: anytype, y: anytype, z: anytype) @TypeOf((DUCKDB_API_VERSION_MAJOR > x) or ((DUCKDB_API_VERSION_MAJOR == x) and ((DUCKDB_API_VERSION_MINOR > y) or ((DUCKDB_API_VERSION_MINOR == y) and (DUCKDB_API_VERSION_PATCH >= z))))) {
     _ = &x;
     _ = &y;
-    return DUCKDB_EXTENSION_GLUE_HELPER(x, y);
+    _ = &z;
+    return (DUCKDB_API_VERSION_MAJOR > x) or ((DUCKDB_API_VERSION_MAJOR == x) and ((DUCKDB_API_VERSION_MINOR > y) or ((DUCKDB_API_VERSION_MINOR == y) and (DUCKDB_API_VERSION_PATCH >= z))));
 }
-pub const DUCKDB_EXTENSION_STR_HELPER = @compileError("unable to translate C expr: unexpected token ''"); // extension-template-c/duckdb_capi/duckdb_extension.h:34:9
-pub inline fn DUCKDB_EXTENSION_STR(x: anytype) @TypeOf(DUCKDB_EXTENSION_STR_HELPER(x)) {
+pub inline fn DUCKDB_API_VERSION_BELOW(x: anytype, y: anytype, z: anytype) @TypeOf(!(DUCKDB_API_VERSION_AT_LEAST(x, y, z) != 0)) {
     _ = &x;
-    return DUCKDB_EXTENSION_STR_HELPER(x);
+    _ = &y;
+    _ = &z;
+    return !(DUCKDB_API_VERSION_AT_LEAST(x, y, z) != 0);
 }
-pub inline fn DUCKDB_EXTENSION_SEMVER_STRING(major: anytype, minor: anytype, patch: anytype) @TypeOf("v" ++ DUCKDB_EXTENSION_STR_HELPER(major) ++ "." ++ DUCKDB_EXTENSION_STR_HELPER(minor) ++ "." ++ DUCKDB_EXTENSION_STR_HELPER(patch)) {
-    _ = &major;
-    _ = &minor;
-    _ = &patch;
-    return "v" ++ DUCKDB_EXTENSION_STR_HELPER(major) ++ "." ++ DUCKDB_EXTENSION_STR_HELPER(minor) ++ "." ++ DUCKDB_EXTENSION_STR_HELPER(patch);
-}
-pub const DUCKDB_EXTENSION_API_VERSION_MAJOR = @as(c_int, 1);
-pub const DUCKDB_EXTENSION_API_VERSION_MINOR = @as(c_int, 2);
-pub const DUCKDB_EXTENSION_API_VERSION_PATCH = @as(c_int, 0);
-pub const DUCKDB_EXTENSION_API_VERSION_STRING = DUCKDB_EXTENSION_SEMVER_STRING(DUCKDB_EXTENSION_API_VERSION_MAJOR, DUCKDB_EXTENSION_API_VERSION_MINOR, DUCKDB_EXTENSION_API_VERSION_PATCH);
-pub const DUCKDB_EXTENSION_GLOBAL = @compileError("unable to translate macro: undefined identifier `duckdb_ext_api`"); // extension-template-c/duckdb_capi/duckdb_extension.h:971:9
-pub const DUCKDB_EXTENSION_API_INIT = @compileError("unable to translate macro: undefined identifier `res`"); // extension-template-c/duckdb_capi/duckdb_extension.h:973:9
-pub const DUCKDB_EXTENSION_EXTERN = @compileError("unable to translate macro: undefined identifier `duckdb_ext_api`"); // extension-template-c/duckdb_capi/duckdb_extension.h:981:9
-pub const DUCKDB_CAPI_ENTRY_VISIBILITY = @compileError("unable to translate macro: undefined identifier `visibility`"); // extension-template-c/duckdb_capi/duckdb_extension.h:986:9
+pub const DUCKDB_API_ALLOW_DEPRECATED = @as(c_int, 1);
+pub const DUCKDB_API_ALLOW_UNSTABLE = @as(c_int, 0);
+pub const DUCKDB_TYPEDEF_SEL_T = "";
+pub const DUCKDB_EXTENSION_GLOBAL = @compileError("unable to translate macro: undefined identifier `duckdb_ext_api`");
+// duckdb_capi/duckdb_extension.h:2352:9
+pub const DUCKDB_EXTENSION_API_INIT = @compileError("unable to translate macro: undefined identifier `res`");
+// duckdb_capi/duckdb_extension.h:2354:9
+pub const DUCKDB_EXTENSION_EXTERN = @compileError("unable to translate macro: undefined identifier `duckdb_ext_api`");
+// duckdb_capi/duckdb_extension.h:2362:9
+pub const DUCKDB_CAPI_ENTRY_VISIBILITY = @compileError("unable to translate macro: undefined identifier `visibility`");
+// duckdb_capi/duckdb_extension.h:2367:9
 pub const __darwin_pthread_handler_rec = struct___darwin_pthread_handler_rec;
 pub const _opaque_pthread_attr_t = struct__opaque_pthread_attr_t;
 pub const _opaque_pthread_cond_t = struct__opaque_pthread_cond_t;
@@ -3299,36 +4182,55 @@ pub const _opaque_pthread_once_t = struct__opaque_pthread_once_t;
 pub const _opaque_pthread_rwlock_t = struct__opaque_pthread_rwlock_t;
 pub const _opaque_pthread_rwlockattr_t = struct__opaque_pthread_rwlockattr_t;
 pub const _opaque_pthread_t = struct__opaque_pthread_t;
-pub const DUCKDB_TYPE = enum_DUCKDB_TYPE;
-pub const _duckdb_vector = struct__duckdb_vector;
+pub const ArrowSchema = struct_ArrowSchema;
+pub const ArrowArray = struct_ArrowArray;
 pub const _duckdb_instance_cache = struct__duckdb_instance_cache;
 pub const _duckdb_database = struct__duckdb_database;
 pub const _duckdb_connection = struct__duckdb_connection;
+pub const _duckdb_client_context = struct__duckdb_client_context;
 pub const _duckdb_prepared_statement = struct__duckdb_prepared_statement;
 pub const _duckdb_extracted_statements = struct__duckdb_extracted_statements;
 pub const _duckdb_pending_result = struct__duckdb_pending_result;
 pub const _duckdb_appender = struct__duckdb_appender;
 pub const _duckdb_table_description = struct__duckdb_table_description;
 pub const _duckdb_config = struct__duckdb_config;
+pub const _duckdb_config_option = struct__duckdb_config_option;
 pub const _duckdb_logical_type = struct__duckdb_logical_type;
 pub const _duckdb_create_type_info = struct__duckdb_create_type_info;
 pub const _duckdb_data_chunk = struct__duckdb_data_chunk;
 pub const _duckdb_value = struct__duckdb_value;
 pub const _duckdb_profiling_info = struct__duckdb_profiling_info;
-pub const _duckdb_extension_info = struct__duckdb_extension_info;
-pub const _duckdb_function_info = struct__duckdb_function_info;
+pub const _duckdb_error_data = struct__duckdb_error_data;
+pub const _duckdb_expression = struct__duckdb_expression;
+pub const _duckdb_vector = struct__duckdb_vector;
+pub const _duckdb_selection_vector = struct__duckdb_selection_vector;
+pub const _duckdb_arrow_options = struct__duckdb_arrow_options;
+pub const _duckdb_arrow = struct__duckdb_arrow;
+pub const _duckdb_arrow_stream = struct__duckdb_arrow_stream;
+pub const _duckdb_arrow_schema = struct__duckdb_arrow_schema;
+pub const _duckdb_arrow_array = struct__duckdb_arrow_array;
+pub const _duckdb_arrow_converted_schema = struct__duckdb_arrow_converted_schema;
+pub const _duckdb_file_open_options = struct__duckdb_file_open_options;
+pub const _duckdb_file_system = struct__duckdb_file_system;
+pub const _duckdb_file_handle = struct__duckdb_file_handle;
+pub const _duckdb_catalog = struct__duckdb_catalog;
+pub const _duckdb_catalog_entry = struct__duckdb_catalog_entry;
 pub const _duckdb_scalar_function = struct__duckdb_scalar_function;
 pub const _duckdb_scalar_function_set = struct__duckdb_scalar_function_set;
 pub const _duckdb_aggregate_function = struct__duckdb_aggregate_function;
 pub const _duckdb_aggregate_function_set = struct__duckdb_aggregate_function_set;
 pub const _duckdb_aggregate_state = struct__duckdb_aggregate_state;
 pub const _duckdb_table_function = struct__duckdb_table_function;
+pub const _duckdb_cast_function = struct__duckdb_cast_function;
+pub const _duckdb_copy_function = struct__duckdb_copy_function;
+pub const _duckdb_copy_function_bind_info = struct__duckdb_copy_function_bind_info;
+pub const _duckdb_copy_function_global_init_info = struct__duckdb_copy_function_global_init_info;
+pub const _duckdb_copy_function_sink_info = struct__duckdb_copy_function_sink_info;
+pub const _duckdb_copy_function_finalize_info = struct__duckdb_copy_function_finalize_info;
+pub const _duckdb_replacement_scan_info = struct__duckdb_replacement_scan_info;
+pub const _duckdb_log_storage = struct__duckdb_log_storage;
+pub const _duckdb_function_info = struct__duckdb_function_info;
 pub const _duckdb_bind_info = struct__duckdb_bind_info;
 pub const _duckdb_init_info = struct__duckdb_init_info;
-pub const _duckdb_cast_function = struct__duckdb_cast_function;
-pub const _duckdb_replacement_scan_info = struct__duckdb_replacement_scan_info;
-pub const _duckdb_arrow = struct__duckdb_arrow;
-pub const _duckdb_arrow_stream = struct__duckdb_arrow_stream;
-pub const _duckdb_arrow_schema = struct__duckdb_arrow_schema;
-pub const _duckdb_arrow_array = struct__duckdb_arrow_array;
+pub const _duckdb_extension_info = struct__duckdb_extension_info;
 pub const duckdb_extension_access = struct_duckdb_extension_access;

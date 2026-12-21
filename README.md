@@ -69,6 +69,7 @@ LOAD maxmind;
 ```
 
 The extension should work on `macos`, `linux`, and `windows` running on `aarch64` (ARM64) or `x86_64`.
+It requires DuckDB v1.5.6 or later (v0.13.0 is the last release for DuckDB v1.2.0 to v1.5.5).
 Here is how you can build the extension for ARM64 Linux glibc
 (use `musl` if you use Alpine Linux, e.g., `aarch64-linux-musl`).
 
@@ -136,8 +137,7 @@ FROM (
 ## Development
 
 Clone [duckdb-maxmind](https://github.com/marselester/duckdb-maxmind.git) repository
-and update [extension-template-c](https://github.com/duckdb/extension-template-c) submodule
-that provides DuckDB C Extension API.
+and update its submodules.
 
 ```sh
 $ git clone https://github.com/marselester/duckdb-maxmind.git
@@ -158,12 +158,13 @@ Run the lookup benchmark to catch regressions (1M random IPs against GeoLite2-Ci
 $ zig build benchmark_lookup -Doptimize=ReleaseFast
 ```
 
-You might need to update [duckdb.zig](./src/duckdb.zig)
-if there are breaking changes in
-[duckdb_extension.h](https://github.com/duckdb/extension-template-c/blob/main/duckdb_capi/duckdb_extension.h).
+The C API headers in [duckdb_capi](./duckdb_capi) are from
+[DuckDB v1.5.6](https://github.com/duckdb/duckdb/tree/v1.5.6/src/include).
+If you update them, set `extension_api_version` in [build.zig](./build.zig)
+and regenerate [duckdb.zig](./src/duckdb.zig).
 
 ```sh
-$ zig translate-c ./extension-template-c/duckdb_capi/duckdb_extension.h > src/duckdb.zig
+$ zig translate-c ./duckdb_capi/duckdb_extension.h > src/duckdb.zig
 ```
 
 Kudos to @habedi for making
