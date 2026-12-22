@@ -114,17 +114,19 @@ with a `network` field containing the matched IP network in CIDR notation:
 - `geoip_regions(path, ip, fields)`
 - `geoip_residential_proxy(path, ip, fields)`
 
-A scalar function returns `NULL` when the IP address is not in the database or its record is empty.
-A typed function returns a struct where a field that the record doesn't have is `NULL`,
-except a boolean, which is `false`.
-A field that `fields` does not request is also `NULL`.
-`mmdb_record()` leaves such fields out of the JSON.
+A scalar function returns `NULL` when the IP address is invalid or not in the database,
+or when its record is empty.
+`mmdb_record()` leaves out the fields that a record doesn't have.
+A typed function returns a struct where:
 
-The `NULL` result matters for Anonymous-IP.
-It lists only addresses with a `true` boolean, so for an address that is not anonymous
-the whole result is `NULL`, and so is `r.is_anonymous`.
-The `count_if` counts only `true`, so `count_if(r.is_anonymous) / count(*)`
-gives the share of anonymous requests:
+- a field that the record doesn't have is `NULL`, but a boolean is `false`
+- a requested nested struct is not `NULL`, even if the record doesn't have it,
+  so check one of its fields, e.g., `r.city.names IS NULL` instead of `r.city IS NULL`
+- a top-level field that `fields` does not request is always `NULL`, even a boolean or a struct
+
+Anonymous-IP has no record, or an empty one, for an address that is not flagged as anonymous.
+The whole result is `NULL` then, so `r.is_anonymous` is `NULL` instead of `false`.
+The `count_if` counts only `true`, so this query gives the share of requests from flagged addresses:
 
 ```sql
 SELECT count_if(r.is_anonymous) / count(*) AS anonymous_share
@@ -133,6 +135,8 @@ FROM (
     FROM your_logs
 );
 ```
+
+To find addresses that are not flagged, use `NOT coalesce(r.is_anonymous, false)`.
 
 ## Development
 
