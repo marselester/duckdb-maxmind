@@ -44,7 +44,7 @@ pub export fn register_read_function(conn: c.duckdb_connection) callconv(.c) c.d
 
     // Wire up the required callbacks:
     // - bind: called during planning to declare the result schema
-    // - init: called before scanning to set up per-thread state
+    // - init: called before scanning to set up the scan state
     // - function: called repeatedly during scanning to emit row batches
     api.duckdb_table_function_set_bind.?(tf, bindCallback);
     api.duckdb_table_function_set_init.?(tf, initCallback);
@@ -87,7 +87,7 @@ fn bindCallback(info: c.duckdb_bind_info) callconv(.c) void {
         return;
     }
     const path_cstr: [*c]u8 = api.duckdb_get_varchar.?(path_param);
-    defer api.duckdb_free.?(@ptrCast(path_cstr));
+    defer api.duckdb_free.?(path_cstr);
     const path: []const u8 = std.mem.span(path_cstr);
 
     // Parse optional network argument.
@@ -98,7 +98,7 @@ fn bindCallback(info: c.duckdb_bind_info) callconv(.c) void {
 
         if (!api.duckdb_is_null_value.?(network_param)) {
             if (api.duckdb_get_varchar.?(network_param)) |network_cstr| {
-                defer api.duckdb_free.?(@ptrCast(network_cstr));
+                defer api.duckdb_free.?(network_cstr);
                 const network_str: []const u8 = std.mem.span(network_cstr);
 
                 network = maxminddb.Network.parse(network_str) catch {
@@ -211,7 +211,7 @@ fn InitData(comptime T: type) type {
 }
 
 // The Init callback is called once before scanning starts.
-// It's used to set up per-thread scan state.
+// It's used to set up the scan state.
 fn initCallback(info: c.duckdb_init_info) callconv(.c) void {
     const bind_ptr = api.duckdb_init_get_bind_data.?(info);
     const bind_data: *BindData = @ptrCast(@alignCast(bind_ptr));
@@ -482,6 +482,61 @@ fn LookupResult(comptime T: type) type {
     return @Struct(.auto, null, &names, &types, &@splat(.{}));
 }
 
+// LookupState keeps a lookup function's database open between batches of rows.
+// DuckDB creates one per thread for each function call in a query
+// and destroys it when the query ends.
+const LookupState = struct {
+    db: ?maxminddb.Reader = null,
+    // The path that db was opened from.
+    path: std.ArrayList(u8) = .empty,
+
+    fn init(info: c.duckdb_init_info) callconv(.c) void {
+        const self = allocator.create(LookupState) catch {
+            api.duckdb_scalar_function_init_set_error.?(info, "OutOfMemory");
+            return;
+        };
+
+        self.* = .{};
+        api.duckdb_scalar_function_init_set_state.?(info, self, destroy);
+    }
+
+    fn destroy(ptr: ?*anyopaque) callconv(.c) void {
+        const self: *LookupState = @ptrCast(@alignCast(ptr orelse return));
+        if (self.db) |*d| {
+            d.close();
+        }
+
+        self.path.deinit(allocator);
+        allocator.destroy(self);
+    }
+
+    fn get(info: c.duckdb_function_info) *LookupState {
+        return @ptrCast(@alignCast(api.duckdb_scalar_function_get_state.?(info)));
+    }
+
+    // Returns the database at path.
+    // It opens the database only when the path changes.
+    // If the open fails, the next call tries again.
+    fn open(self: *LookupState, path: []const u8) !*maxminddb.Reader {
+        if (self.db) |*d| {
+            if (std.mem.eql(u8, path, self.path.items)) {
+                return d;
+            }
+
+            d.close();
+
+            self.db = null;
+        }
+
+        self.path.clearRetainingCapacity();
+        try self.path.appendSlice(allocator, path);
+
+        self.db = try maxminddb.Reader.mmap(allocator, io, path, .{});
+
+        return &self.db.?;
+    }
+};
+
 pub export fn register_lookup_functions(conn: c.duckdb_connection) callconv(.c) c.duckdb_state {
     var varchar_type = api.duckdb_create_logical_type.?(c.DUCKDB_TYPE_VARCHAR);
     defer api.duckdb_destroy_logical_type.?(&varchar_type);
@@ -503,6 +558,7 @@ pub export fn register_lookup_functions(conn: c.duckdb_connection) callconv(.c) 
         api.duckdb_scalar_function_set_return_type.?(f, return_type);
 
         api.duckdb_scalar_function_set_function.?(f, lookupCallback(T));
+        api.duckdb_scalar_function_set_init.?(f, LookupState.init);
 
         if (api.duckdb_register_scalar_function.?(conn, f) == c.DuckDBError) {
             return c.DuckDBError;
@@ -526,6 +582,7 @@ pub export fn register_lookup_functions(conn: c.duckdb_connection) callconv(.c) 
     api.duckdb_scalar_function_set_return_type.?(f, json_type);
 
     api.duckdb_scalar_function_set_function.?(f, lookupAnyCallback);
+    api.duckdb_scalar_function_set_init.?(f, LookupState.init);
 
     if (api.duckdb_register_scalar_function.?(conn, f) == c.DuckDBError) {
         return c.DuckDBError;
@@ -595,15 +652,7 @@ fn lookupCallback(comptime T: type) c.duckdb_scalar_function_t {
             var field_names: Fields = .{};
             var requested: [record_info.field_names.len]bool = @splat(true);
 
-            // We should re-open the Reader only when the path changes.
-            // The first row without NULL arguments opens it.
-            var current_path: []const u8 = "";
-            var db: ?maxminddb.Reader = null;
-            defer {
-                if (db) |*d| {
-                    d.close();
-                }
-            }
+            const state = LookupState.get(info);
 
             var arena = std.heap.ArenaAllocator.init(allocator);
             defer arena.deinit();
@@ -629,21 +678,10 @@ fn lookupCallback(comptime T: type) c.duckdb_scalar_function_t {
                     current_fields = row_fields;
                 }
 
-                const row_path = duckifier.readString(&path_data[i]);
-
-                if (db == null or !std.mem.eql(u8, row_path, current_path)) {
-                    const new_db = maxminddb.Reader.mmap(allocator, io, row_path, .{}) catch |err| {
-                        api.duckdb_scalar_function_set_error.?(info, @errorName(err).ptr);
-                        return;
-                    };
-
-                    if (db) |*d| {
-                        d.close();
-                    }
-                    db = new_db;
-
-                    current_path = row_path;
-                }
+                const db = state.open(duckifier.readString(&path_data[i])) catch |err| {
+                    api.duckdb_scalar_function_set_error.?(info, @errorName(err).ptr);
+                    return;
+                };
 
                 const ip_str = duckifier.readString(&ip_data[i]);
 
@@ -654,7 +692,7 @@ fn lookupCallback(comptime T: type) c.duckdb_scalar_function_t {
 
                 _ = arena.reset(.retain_capacity);
 
-                const result = db.?.query(
+                const result = db.query(
                     T,
                     arena_allocator,
                     ip,
@@ -724,15 +762,7 @@ fn lookupAnyCallback(
     var current_fields: []const u8 = "";
     var field_names: maxminddb.Fields(max_mmdb_fields) = .{};
 
-    // We should re-open the Reader only when the path changes.
-    // The first row without NULL arguments opens it.
-    var current_path: []const u8 = "";
-    var db: ?maxminddb.Reader = null;
-    defer {
-        if (db) |*d| {
-            d.close();
-        }
-    }
+    const state = LookupState.get(info);
 
     // Grows to the largest record in the batch and is reused for every row.
     var json: std.Io.Writer.Allocating = .init(allocator);
@@ -761,21 +791,10 @@ fn lookupAnyCallback(
             current_fields = row_fields;
         }
 
-        const row_path = duckifier.readString(&path_data[i]);
-
-        if (db == null or !std.mem.eql(u8, row_path, current_path)) {
-            const new_db = maxminddb.Reader.mmap(allocator, io, row_path, .{}) catch |err| {
-                api.duckdb_scalar_function_set_error.?(info, @errorName(err).ptr);
-                return;
-            };
-
-            if (db) |*d| {
-                d.close();
-            }
-            db = new_db;
-
-            current_path = row_path;
-        }
+        const db = state.open(duckifier.readString(&path_data[i])) catch |err| {
+            api.duckdb_scalar_function_set_error.?(info, @errorName(err).ptr);
+            return;
+        };
 
         const ip_str = duckifier.readString(&ip_data[i]);
 
@@ -786,7 +805,7 @@ fn lookupAnyCallback(
 
         _ = arena.reset(.retain_capacity);
 
-        const result = db.?.query(
+        const result = db.query(
             maxminddb.any.Value,
             arena_allocator,
             ip,
