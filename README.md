@@ -69,6 +69,7 @@ LOAD maxmind;
 ```
 
 The extension should work on `macos`, `linux`, and `windows` running on `aarch64` (ARM64) or `x86_64`.
+It requires DuckDB v1.5.6 or later (v0.13.0 is the last release for DuckDB v1.2.0 to v1.5.5).
 Here is how you can build the extension for ARM64 Linux glibc
 (use `musl` if you use Alpine Linux, e.g., `aarch64-linux-musl`).
 
@@ -136,8 +137,7 @@ FROM (
 ## Development
 
 Clone [duckdb-maxmind](https://github.com/marselester/duckdb-maxmind.git) repository
-and update [extension-template-c](https://github.com/duckdb/extension-template-c) submodule
-that provides DuckDB C Extension API.
+and update its submodules.
 
 ```sh
 $ git clone https://github.com/marselester/duckdb-maxmind.git
@@ -158,12 +158,13 @@ Run the lookup benchmark to catch regressions (1M random IPs against GeoLite2-Ci
 $ zig build benchmark_lookup -Doptimize=ReleaseFast
 ```
 
-You might need to update [duckdb.zig](./src/duckdb.zig)
-if there are breaking changes in
-[duckdb_extension.h](https://github.com/duckdb/extension-template-c/blob/main/duckdb_capi/duckdb_extension.h).
+The C API headers in [duckdb_capi](./duckdb_capi) are from
+[DuckDB v1.5.6](https://github.com/duckdb/duckdb/tree/v1.5.6/src/include).
+If you update them, set `extension_api_version` in [build.zig](./build.zig)
+and regenerate [duckdb.zig](./src/duckdb.zig).
 
 ```sh
-$ zig translate-c ./extension-template-c/duckdb_capi/duckdb_extension.h > src/duckdb.zig
+$ zig translate-c ./duckdb_capi/duckdb_extension.h > src/duckdb.zig
 ```
 
 Kudos to @habedi for making
@@ -177,10 +178,10 @@ Here are reference results on Apple M2 Pro (DuckDB calls functions from differen
 
 1M random IPv4 lookups in GeoLite2-City.
 
-| Type   | All fields | `"city"`   |
-|---     |---         |---         |
-| Struct | ~1,617,000 | ~2,902,000 |
-| JSON   | ~1,992,000 | ~3,303,000 |
+| Type   | All fields | `"city"`    |
+|---     |---         |---          |
+| Struct | ~2,277,000 | ~6,598,000  |
+| JSON   | ~2,751,000 | ~10,569,000 |
 
 <details>
 
@@ -199,27 +200,27 @@ $ for i in $(seq 1 10); do
       2>&1 | grep 'Lookups Per Second'
   done
 
-Lookups Per Second: 1489115
-Lookups Per Second: 1641087
-Lookups Per Second: 1666563
-Lookups Per Second: 1652994
-Lookups Per Second: 1677073
-Lookups Per Second: 1723473
-Lookups Per Second: 1695461
-Lookups Per Second: 1620259
-Lookups Per Second: 1458743
-Lookups Per Second: 1547088
+Lookups Per Second: 2197902
+Lookups Per Second: 2290358
+Lookups Per Second: 2265682
+Lookups Per Second: 2252049
+Lookups Per Second: 2288074
+Lookups Per Second: 2326026
+Lookups Per Second: 2357933
+Lookups Per Second: 2261331
+Lookups Per Second: 2293548
+Lookups Per Second: 2241604
 ---
-Lookups Per Second: 2914767
-Lookups Per Second: 2928514
-Lookups Per Second: 2963580
-Lookups Per Second: 2833123
-Lookups Per Second: 2885129
-Lookups Per Second: 2841006
-Lookups Per Second: 2867163
-Lookups Per Second: 2898696
-Lookups Per Second: 2913140
-Lookups Per Second: 2978848
+Lookups Per Second: 6684181
+Lookups Per Second: 6439034
+Lookups Per Second: 6669299
+Lookups Per Second: 6577242
+Lookups Per Second: 6279662
+Lookups Per Second: 6626325
+Lookups Per Second: 6522102
+Lookups Per Second: 6816087
+Lookups Per Second: 6768419
+Lookups Per Second: 6593591
 ```
 
 </details>
@@ -241,27 +242,27 @@ $ for i in $(seq 1 10); do
       2>&1 | grep 'Lookups Per Second'
   done
 
-Lookups Per Second: 1967881
-Lookups Per Second: 1977503
-Lookups Per Second: 1936600
-Lookups Per Second: 2015940
-Lookups Per Second: 2049296
-Lookups Per Second: 1991148
-Lookups Per Second: 1953630
-Lookups Per Second: 2022341
-Lookups Per Second: 2017733
-Lookups Per Second: 1987529
+Lookups Per Second: 2212455
+Lookups Per Second: 2991802
+Lookups Per Second: 2815004
+Lookups Per Second: 2700960
+Lookups Per Second: 1995658
+Lookups Per Second: 3057901
+Lookups Per Second: 3057749
+Lookups Per Second: 2968272
+Lookups Per Second: 2796362
+Lookups Per Second: 2913820
 ---
-Lookups Per Second: 3313994
-Lookups Per Second: 3271451
-Lookups Per Second: 3361243
-Lookups Per Second: 3274317
-Lookups Per Second: 3202035
-Lookups Per Second: 3363121
-Lookups Per Second: 3196494
-Lookups Per Second: 3356696
-Lookups Per Second: 3345708
-Lookups Per Second: 3346442
+Lookups Per Second: 10731413
+Lookups Per Second: 10864050
+Lookups Per Second: 10585236
+Lookups Per Second: 10268113
+Lookups Per Second: 10578769
+Lookups Per Second: 10098447
+Lookups Per Second: 9932579
+Lookups Per Second: 11144855
+Lookups Per Second: 10668649
+Lookups Per Second: 10822833
 ```
 
 </details>
@@ -272,10 +273,10 @@ Full GeoLite2-City scan (5.5M records).
 
 | Query                           | Time    | Decoded fields |
 |---                              |---      |---             |
-| `SELECT *`                      | ~14.26s | all            |
-| `SELECT network, city.names.en` | ~2.22s  | city           |
-| `SELECT network`                | ~0.35s  | none           |
-| `SELECT count(*)`               | ~0.29s  | none           |
+| `SELECT *`                      | ~14.69s | all            |
+| `SELECT network, city.names.en` | ~2.29s  | city           |
+| `SELECT network`                | ~0.37s  | none           |
+| `SELECT count(*)`               | ~0.30s  | none           |
 
 ```sh
 $ zig build duckdb -Doptimize=ReleaseFast
@@ -288,7 +289,7 @@ $ zig build duckdb -Doptimize=ReleaseFast
 ```sql
 .timer on
 SELECT * FROM read_mmdb('GeoLite2-City.mmdb');
-Run Time (s): real 14.257 user 13.427165 sys 0.795270
+Run Time (s): real 14.691 user 13.839712 sys 0.819652
 ```
 
 </details>
@@ -300,7 +301,7 @@ Run Time (s): real 14.257 user 13.427165 sys 0.795270
 ```sql
 .timer on
 SELECT network, city.names.en FROM read_mmdb('GeoLite2-City.mmdb');
-Run Time (s): real 2.220 user 2.165800 sys 0.053055
+Run Time (s): real 2.291 user 2.231990 sys 0.057923
 ```
 
 </details>
@@ -312,7 +313,7 @@ Run Time (s): real 2.220 user 2.165800 sys 0.053055
 ```sql
 .timer on
 SELECT network FROM read_mmdb('GeoLite2-City.mmdb');
-Run Time (s): real 0.351 user 0.337124 sys 0.014313
+Run Time (s): real 0.366 user 0.345688 sys 0.019724
 ```
 
 </details>
@@ -331,7 +332,7 @@ SELECT count(*) FROM read_mmdb('GeoLite2-City.mmdb');
 │    5502351     │
 │ (5.50 million) │
 └────────────────┘
-Run Time (s): real 0.292 user 0.284482 sys 0.007892
+Run Time (s): real 0.302 user 0.293594 sys 0.008287
 ```
 
 </details>

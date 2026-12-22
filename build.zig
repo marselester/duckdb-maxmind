@@ -3,7 +3,7 @@ const zon = @import("build.zig.zon");
 
 const extension_name = "maxmind";
 const extension_version = "v" ++ zon.version;
-const extension_api_version = "v1.2.0";
+const extension_api_version = "v1.5.6";
 
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
@@ -42,7 +42,7 @@ pub fn build(b: *std.Build) void {
         .file = b.path("src/extension.c"),
         .flags = &.{"-std=c11"},
     });
-    root_module.addIncludePath(b.path("extension-template-c/duckdb_capi"));
+    root_module.addIncludePath(b.path("duckdb_capi"));
 
     lib.root_module.addCMacro("DUCKDB_EXTENSION_NAME", extension_name);
     lib.root_module.addCMacro("DUCKDB_BUILD_LOADABLE_EXTENSION", "1");
@@ -52,7 +52,7 @@ pub fn build(b: *std.Build) void {
     const platform = duckdbPlatform(target);
     const add_metadata = b.addSystemCommand(&[_][]const u8{
         "python3",
-        "extension-template-c/extension-ci-tools/scripts/append_extension_metadata.py",
+        "extension-ci-tools/scripts/append_extension_metadata.py",
         "-l",
     });
     add_metadata.addArtifactArg(lib);

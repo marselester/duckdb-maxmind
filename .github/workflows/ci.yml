@@ -120,7 +120,7 @@ jobs:
       - name: Prepare repository structure
         # DuckDB fetches an extension from a URL path based on its own version,
         # so we need to publish a platform binary under each version.
-        # The extension should work with DuckDB versions >= 1.2.0.
+        # DuckDB 1.2.0-1.5.5 gets v0.13.0 (latest extension build on 1.2.0 API).
         run: |
           VERSIONS=$(gh api repos/duckdb/duckdb/releases --paginate --jq '.[].tag_name' | awk '$1 >= "v1.2.0"')
           PLATFORMS="osx_arm64 osx_amd64 linux_arm64 linux_amd64 linux_arm64_musl linux_amd64_musl windows_arm64 windows_amd64"
@@ -137,9 +137,14 @@ jobs:
           done
 
           for version in $VERSIONS; do
+            latest=$TAG
+            if dpkg --compare-versions "${version#v}" lt 1.5.6; then
+              latest=v0.13.0
+            fi
+
             for platform in $PLATFORMS; do
               mkdir -p repo/$version/$platform
-              cp maxmind.$platform.duckdb_extension.gz repo/$version/$platform/maxmind.duckdb_extension.gz
+              cp releases/$latest/maxmind.$platform.duckdb_extension.gz repo/$version/$platform/maxmind.duckdb_extension.gz
               for tag in $TAGS; do
                 mkdir -p repo/maxmind/$tag/$version/$platform
                 cp releases/$tag/maxmind.$platform.duckdb_extension.gz repo/maxmind/$tag/$version/$platform/maxmind.duckdb_extension.gz
